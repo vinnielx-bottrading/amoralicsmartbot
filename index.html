@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMORALIC SMART BOT — Forex Trading Bots</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:image" content="assets/logo-full.png">
+<meta name="theme-color" content="#fbf8f2">
+<meta name="description" content="Bot giao dịch MT5 được nghiên cứu cơ chế cẩn thận và tối ưu định kỳ. Thuê theo tháng hoặc mua vĩnh viễn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#fbf8f2; --bg2:#ffffff; --card:#ffffff; --line:#ece4d3; --line2:#ddd1b8;
+  --tx:#1f1b14; --mut:#6b6355; --mut2:#9a907f;
+  --gold:#d4a440; --gold2:#94690f; --goldbg:rgba(212,164,64,.12); --goldh:#c2902a;
+  --up:#16895c; --dn:#c8402f; --warn:#a96a10;
+  --sh:0 1px 2px rgba(60,45,15,.05),0 8px 24px -12px rgba(60,45,15,.12);
+  --r:14px; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font:inherit;color:var(--tx)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.demo-bar{background:var(--gold);color:#1a1406;text-align:center;font-size:12.5px;font-weight:600;padding:6px 12px}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(251,248,242,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.12em;font-size:15px}
+.logo-img{height:46px;width:auto;display:block}
+.foot-logo{height:100px;width:auto;display:block;margin-bottom:10px}
+.logo em{font-style:normal;color:var(--gold2);font-weight:600}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(140deg,#f3d98f,var(--gold) 55%,#a87b22);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:0}
+.nav-links{display:flex;gap:24px;margin-left:12px}
+.nav-links a{color:var(--mut);font-size:14px;transition:color .2s}
+.nav-links a:hover{color:var(--tx)}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:12px;font-weight:600}
+.lang button{padding:6px 10px;color:var(--mut)}
+.lang button.on{background:var(--line2);color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;transition:all .2s;white-space:nowrap}
+.btn-gold{background:var(--gold);color:#1f1606}
+.btn-gold:hover{background:var(--goldh)}
+.btn-line{border:1px solid var(--line2);color:var(--tx)}
+.btn-line:hover{border-color:var(--gold);color:var(--gold2)}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* hero */
+.hero{background:linear-gradient(180deg,#fff7e3,var(--bg) 85%);padding:88px 0 72px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(700px 360px at 78% 20%,rgba(212,164,64,.22),transparent 70%),
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 64px;opacity:.55;mask-image:linear-gradient(#000,transparent 85%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:22px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--up);box-shadow:0 0 0 4px rgba(63,191,138,.18)}
+h1{font-size:clamp(34px,4.6vw,54px);line-height:1.12;font-weight:700;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--gold2)}
+.lead{color:var(--mut);font-size:17px;margin:22px 0 32px;max-width:540px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.cycle{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--sh)}
+.cycle-h{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--mut);margin-bottom:18px}
+.step{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-top:1px dashed var(--line2)}
+.step:first-of-type{border-top:0}
+.step-n{width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--gold)}
+.step b{font-weight:600;font-size:14px;display:block}
+.step span{color:var(--mut);font-size:12.5px}
+.step .tag{font-family:var(--mono);font-size:11px;color:var(--mut2);border:1px solid var(--line);padding:3px 8px;border-radius:20px}
+.step.loop .step-n{background:var(--goldbg);border-color:var(--gold)}
+
+/* sections */
+section{padding:84px 0;border-top:1px solid var(--line)}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.sec-h h2{font-size:clamp(26px,3vw,36px);font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.sec-h p{color:var(--mut);max-width:520px}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.pillar{background:var(--card);padding:30px 28px}
+.pillar .ic{width:40px;height:40px;border-radius:10px;background:var(--goldbg);display:grid;place-items:center;margin-bottom:18px}
+.pillar h3{font-size:17px;font-weight:600;margin-bottom:8px}
+.pillar p{color:var(--mut);font-size:14px}
+
+/* bots */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:20px;border:1px solid var(--line2);font-size:13px;color:var(--mut);transition:all .2s}
+.chip.on,.chip:hover{border-color:var(--gold);color:var(--gold2)}
+.bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.bot{background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:18px;transition:border-color .2s,transform .2s;cursor:pointer}
+.bot:hover{border-color:var(--gold);transform:translateY(-2px)}
+.bot-top{display:flex;justify-content:space-between;gap:12px}
+.bot-name{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.bot-meta{font-family:var(--mono);font-size:12px;color:var(--mut);margin-top:3px}
+.risk{display:flex;gap:3px;align-items:center;font-size:11px;color:var(--mut);font-family:var(--mono)}
+.risk i{width:6px;height:14px;border-radius:2px;background:var(--line2)}
+.risk.r1 i:nth-child(-n+1),.risk.r2 i:nth-child(-n+2),.risk.r3 i:nth-child(-n+3){background:var(--gold)}
+.risk.r3 i:nth-child(-n+3){background:var(--dn)}
+.bot-tag{color:var(--mut);font-size:14px;min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{padding:10px 12px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat small{display:block;font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.06em}
+.stat b{font-family:var(--mono);font-size:15px;font-weight:600}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.src{font-family:var(--mono);font-size:11px;color:var(--mut2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.src .pill{padding:2px 8px;border-radius:20px;border:1px solid var(--line2)}
+.src .pill.live{color:var(--up);border-color:rgba(22,137,92,.35)}
+.bot-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.from small{color:var(--mut);font-size:12px;display:block}
+.from b{font-family:var(--mono);font-size:17px;color:var(--gold2)}
+.empty{color:var(--mut);padding:40px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r)}
+
+/* compare rent/buy */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mode{border:1px solid var(--line);border-radius:var(--r);padding:30px;background:var(--bg2);box-shadow:var(--sh)}
+.mode.hl{border-color:rgba(212,164,64,.55);background:linear-gradient(180deg,var(--goldbg),transparent 60%)}
+.mode h3{font-size:20px;margin-bottom:6px}
+.mode p{color:var(--mut);font-size:14px;margin-bottom:18px}
+.mode ul{list-style:none;display:grid;gap:10px}
+.mode li{display:flex;gap:10px;font-size:14px}
+.mode li:before{content:"→";color:var(--gold);font-family:var(--mono)}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.how div{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.how div:before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);color:var(--gold);font-size:13px;display:block;margin-bottom:14px}
+.how h4{font-size:15.5px;margin-bottom:6px}
+.how p{font-size:13.5px;color:var(--mut)}
+
+/* risk */
+.disclaimer{border:1px solid rgba(169,106,16,.3);background:#fdf5e4;border-radius:var(--r);padding:28px 30px;display:grid;grid-template-columns:40px 1fr;gap:18px}
+.disclaimer h3{font-size:17px;margin-bottom:8px;color:var(--warn)}
+.disclaimer p{color:#5b5141;font-size:14px}
+.disclaimer p+p{margin-top:8px}
+
+/* faq */
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.faq summary{padding:18px 22px;cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary:after{content:"+";font-family:var(--mono);color:var(--gold)}
+.faq details[open] summary:after{content:"−"}
+.faq details p{padding:0 22px 20px;color:var(--mut);font-size:14px}
+
+footer{border-top:1px solid var(--line);background:var(--bg2);padding:42px 0;color:var(--mut);font-size:13.5px}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap}
+.foot-links a:hover{color:var(--gold2)}
+
+/* drawer & modal */
+.overlay{position:fixed;inset:0;background:rgba(40,30,10,.35);backdrop-filter:blur(4px);z-index:80;display:none}
+.overlay.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(620px,100%);background:var(--bg2);border-left:1px solid var(--line);z-index:90;transform:translateX(100%);transition:transform .3s ease;overflow-y:auto}
+.drawer.on{transform:none}
+.drawer-h{position:sticky;top:0;background:var(--bg2);display:flex;justify-content:space-between;align-items:center;padding:18px 26px;border-bottom:1px solid var(--line);z-index:2}
+.x{width:34px;height:34px;border-radius:8px;border:1px solid var(--line2);font-size:18px;color:var(--mut)}
+.x:hover{color:var(--tx)}
+.drawer-b{padding:26px}
+.drawer-b h2{font-size:28px;letter-spacing:-.015em}
+.desc{color:#3f392f;font-size:14.5px;margin:16px 0 22px;white-space:pre-line}
+.feat{list-style:none;display:grid;gap:9px;margin-bottom:26px}
+.feat li{display:flex;gap:10px;font-size:14px}
+.feat li:before{content:"";width:6px;height:6px;border-radius:2px;background:var(--gold);margin-top:8px;flex:none}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:26px}
+.spec div{background:var(--card);padding:11px 14px}
+.spec small{display:block;font-size:11px;color:var(--mut2);text-transform:uppercase;letter-spacing:.05em}
+.spec b{font-family:var(--mono);font-size:14px;font-weight:500}
+.h5{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;font-family:var(--mono)}
+.plans{display:grid;gap:10px;margin-bottom:18px}
+.plan{display:flex;align-items:center;gap:14px;padding:15px 16px;border:1px solid var(--line2);border-radius:11px;cursor:pointer;transition:all .2s}
+.plan:hover{border-color:var(--mut2)}
+.plan.on{border-color:var(--gold);background:var(--goldbg)}
+.plan .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.plan.on .rd{border-color:var(--gold);box-shadow:inset 0 0 0 3px var(--bg2);background:var(--gold)}
+.plan-n{font-weight:600}
+.plan-s{font-size:12.5px;color:var(--mut)}
+.plan-p{margin-left:auto;text-align:right;font-family:var(--mono);font-weight:600;color:var(--gold2)}
+.plan-p small{display:block;font-weight:400;color:var(--mut2);font-size:11px}
+.badge{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--line2);color:var(--mut);margin-left:6px;vertical-align:2px}
+.trial{display:flex;gap:14px;align-items:center;padding:16px 18px;border:1px dashed var(--gold);border-radius:12px;background:var(--goldbg);margin-bottom:22px}
+.trial b{display:block;font-size:15px}.trial span{font-size:12.5px;color:var(--mut)}.trial .btn{margin-left:auto}
+.tbadge{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--gold2);background:var(--goldbg);border:1px solid rgba(212,164,64,.4);padding:2px 8px;border-radius:20px;margin-top:6px}
+.badge.buy{background:var(--goldbg);color:var(--gold2)}
+
+.modal{box-shadow:0 30px 80px -20px rgba(40,30,10,.35);position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);opacity:0;pointer-events:none;width:min(480px,calc(100% - 32px));max-height:calc(100% - 40px);overflow-y:auto;background:var(--bg2);border:1px solid var(--line2);border-radius:18px;z-index:100;transition:all .25s}
+.modal.wide{width:min(820px,calc(100% - 32px))}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line)}
+.modal-h h3{font-size:18px}
+.modal-b{padding:22px 24px 26px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:12.5px;color:var(--mut)}
+.field input,.field textarea{background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:11px 13px;outline:none;transition:border-color .2s}
+.field input:focus,.field textarea:focus{border-color:var(--gold)}
+.hint{font-size:12px;color:var(--mut2)}
+.err{color:var(--dn);font-size:13px;min-height:18px;margin-bottom:8px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{padding:10px 14px;color:var(--mut);font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--tx);border-color:var(--gold)}
+.link{color:var(--gold2);font-size:13px}
+.link:hover{text-decoration:underline}
+.pay{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:start}
+.qr{width:170px;height:170px;border-radius:12px;background:#fff;padding:6px;object-fit:contain}
+.kv{display:grid;gap:9px;font-size:14px}
+.kv div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.kv span{color:var(--mut)}
+.kv b{font-family:var(--mono);font-weight:500;text-align:right}
+.copy{color:var(--gold);font-size:12px;margin-left:6px}
+.note-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;color:var(--mut);margin-top:16px}
+.lic{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card);margin-bottom:12px}
+.lic-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.key{font-family:var(--mono);font-size:15px;letter-spacing:.04em;color:var(--gold2);background:var(--bg);border:1px solid var(--line2);padding:8px 12px;border-radius:8px;display:inline-flex;gap:10px;align-items:center;margin:12px 0}
+.st{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;font-family:var(--mono)}
+.st.ok{background:rgba(63,191,138,.12);color:var(--up)}
+.st.bad{background:rgba(229,103,93,.12);color:var(--dn)}
+.st.wait{background:rgba(227,163,61,.12);color:var(--warn)}
+.lic-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.lic-meta b{color:var(--tx);font-weight:500}
+.lic-act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{text-align:left;font-weight:500;color:var(--mut2);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:11px 10px;border-bottom:1px solid var(--line)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:10px;font-size:14px;font-weight:500;opacity:0;transition:all .25s;z-index:200;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.guide{counter-reset:g;display:grid;gap:10px;font-size:13.5px;color:#3f392f}
+.guide li{list-style:none;display:grid;grid-template-columns:26px 1fr;gap:8px}
+.guide li:before{counter-increment:g;content:counter(g);width:22px;height:22px;border-radius:6px;background:var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--gold)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--gold2);word-break:break-all}
+
+@media (max-width:900px){
+  .hero-grid,.modes{grid-template-columns:1fr}
+  .pillars,.how{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+  .pay{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .pillars,.how{grid-template-columns:1fr}
+  .bots{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3){border-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .wrap{padding:0 18px}
+  .nav-r .btn-line{display:none}
+}
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo-bar" hidden data-i18n="demo"></div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo"><img class="logo-img" src="assets/logo-mark.png" alt="AMORALIC SMART BOT"><span id="brand">AMORALIC <em>SMART BOT</em></span></a>
+    <nav class="nav-links">
+      <a href="#bots" data-i18n="nav_bots"></a>
+      <a href="#modes" data-i18n="nav_pricing"></a>
+      <a href="#how" data-i18n="nav_how"></a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-r">
+      <div class="lang"><button data-lang="vi">VI</button><button data-lang="en">EN</button></div>
+      <a class="btn btn-line btn-sm" id="zaloTop" target="_blank" rel="noopener" data-i18n="contact"></a>
+      <button class="btn btn-gold btn-sm" id="acctBtn" data-i18n="login"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><i></i><span data-i18n="hero_eye"></span></div>
+        <h1 data-i18n-html="hero_h"></h1>
+        <p class="lead" data-i18n="hero_p"></p>
+        <div class="hero-cta">
+          <a href="#bots" class="btn btn-gold" data-i18n="hero_cta1"></a>
+          <a href="#modes" class="btn btn-line" data-i18n="hero_cta2"></a>
+        </div>
+      </div>
+      <div class="cycle">
+        <div class="cycle-h"><span data-i18n="cyc_t"></span><span>v.cycle</span></div>
+        <div class="step"><div class="step-n">01</div><div><b data-i18n="cyc1"></b><span data-i18n="cyc1s"></span></div><span class="tag">research</span></div>
+        <div class="step"><div class="step-n">02</div><div><b data-i18n="cyc2"></b><span data-i18n="cyc2s"></span></div><span class="tag">backtest</span></div>
+        <div class="step"><div class="step-n">03</div><div><b data-i18n="cyc3"></b><span data-i18n="cyc3s"></span></div><span class="tag">forward</span></div>
+        <div class="step loop"><div class="step-n">↻</div><div><b data-i18n="cyc4"></b><span data-i18n="cyc4s"></span></div><span class="tag">re-optimize</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="pillars">
+        <div class="pillar"><div class="ic"><svg width="20" height="20" fill="none" stroke="#b5861f" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3 data-i18n="p1"></h3><p data-i18n="p1s"></p></div>
+        <div class="pillar"><div class="ic"><svg width="20" height="20" fill="none" stroke="#b5861f" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3 data-i18n="p2"></h3><p data-i18n="p2s"></p></div>
+        <div class="pillar"><div class="ic"><svg width="20" height="20" fill="none" stroke="#b5861f" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3 data-i18n="p3"></h3><p data-i18n="p3s"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="bots">
+    <div class="wrap">
+      <div class="sec-h">
+        <div><div class="kicker" data-i18n="bots_k"></div><h2 data-i18n="bots_h"></h2></div>
+        <div class="filters" id="filters"></div>
+      </div>
+      <div class="bots" id="botList"></div>
+    </div>
+  </section>
+
+  <section id="modes">
+    <div class="wrap">
+      <div class="sec-h"><div><div class="kicker" data-i18n="modes_k"></div><h2 data-i18n="modes_h"></h2></div><p data-i18n="modes_p"></p></div>
+      <div class="modes">
+        <div class="mode"><h3 data-i18n="rent"></h3><p data-i18n="rent_p"></p><p style="margin:-8px 0 16px;font-size:13px;color:var(--gold2);font-weight:500" data-i18n="rent0"></p><ul><li data-i18n="rent1"></li><li data-i18n="rent2"></li><li data-i18n="rent3"></li></ul></div>
+        <div class="mode hl"><h3 data-i18n="buy"></h3><p data-i18n="buy_p"></p><ul><li data-i18n="buy1"></li><li data-i18n="buy2"></li><li data-i18n="buy3"></li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-h"><div><div class="kicker" data-i18n="how_k"></div><h2 data-i18n="how_h"></h2></div></div>
+      <div class="how">
+        <div><h4 data-i18n="h1"></h4><p data-i18n="h1s"></p></div>
+        <div><h4 data-i18n="h2"></h4><p data-i18n="h2s"></p></div>
+        <div><h4 data-i18n="h3"></h4><p data-i18n="h3s"></p></div>
+        <div><h4 data-i18n="h4"></h4><p data-i18n="h4s"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="disclaimer">
+        <svg width="34" height="34" fill="none" stroke="#a96a10" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>
+        <div><h3 data-i18n="risk_h"></h3><p data-i18n="risk1"></p><p data-i18n="risk2"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-h"><div><div class="kicker">FAQ</div><h2 data-i18n="faq_h"></h2></div></div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div><img class="foot-logo" src="assets/logo-full.png" alt="AMORALIC SMART BOT">© <span id="yr"></span> <span id="brandF">AMORALIC SMART BOT</span>. <span data-i18n="rights"></span></div>
+    <div class="foot-links" id="footLinks"></div>
+  </div>
+</footer>
+
+<!-- Bot detail drawer -->
+<div class="overlay" id="ov"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><span class="mono" style="font-size:12px;color:var(--mut)" id="dSlug"></span><button class="x" data-close>×</button></div>
+  <div class="drawer-b" id="dBody"></div>
+</aside>
+
+<!-- Modals -->
+<div class="modal" id="mAuth">
+  <div class="modal-h"><h3 id="authTitle"></h3><button class="x" data-close>×</button></div>
+  <div class="modal-b">
+    <div class="tabs"><button data-auth="in" data-i18n="login"></button><button data-auth="up" data-i18n="register"></button></div>
+    <form id="authForm">
+      <div class="field up-only"><label data-i18n="f_name"></label><input name="full_name" autocomplete="name"></div>
+      <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+      <div class="field up-only"><label data-i18n="f_zalo"></label><input name="zalo" inputmode="tel" autocomplete="tel"></div>
+      <div class="field"><label data-i18n="f_pw"></label><input name="password" type="password" minlength="6" required autocomplete="current-password"></div>
+      <div class="err" id="authErr"></div>
+      <button class="btn btn-gold" style="width:100%" id="authSubmit"></button>
+      <p style="text-align:center;margin-top:14px" class="in-only"><a href="#" class="link" id="forgot" data-i18n="forgot"></a></p>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="mOrder">
+  <div class="modal-h"><h3 data-i18n="order_h"></h3><button class="x" data-close>×</button></div>
+  <div class="modal-b">
+    <div class="kv" id="orderSum" style="margin-bottom:18px"></div>
+    <form id="orderForm">
+      <div class="field" id="accField"><label data-i18n="f_acc"></label><input name="account" inputmode="numeric" placeholder="vd 12345678"><span class="hint" data-i18n="f_acc_h"></span></div>
+      <div class="field"><label data-i18n="f_note"></label><textarea name="note" rows="2"></textarea></div>
+      <div class="err" id="orderErr"></div>
+      <button class="btn btn-gold" style="width:100%" data-i18n="order_btn"></button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="mTrial">
+  <div class="modal-h"><h3 data-i18n="trial_h"></h3><button class="x" data-close>×</button></div>
+  <div class="modal-b" id="trialBody"></div>
+</div>
+
+<div class="modal" id="mPay">
+  <div class="modal-h"><h3 data-i18n="pay_h"></h3><button class="x" data-close>×</button></div>
+  <div class="modal-b" id="payBody"></div>
+</div>
+
+<div class="modal wide" id="mAcct">
+  <div class="modal-h"><h3 data-i18n="acct_h"></h3><button class="x" data-close>×</button></div>
+  <div class="modal-b">
+    <div class="tabs"><button data-at="lic" data-i18n="t_lic"></button><button data-at="ord" data-i18n="t_ord"></button><button data-at="setup" data-i18n="t_setup"></button><button data-at="me" data-i18n="t_me"></button></div>
+    <div id="acctBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== I18N ===================== */
+const T = {
+vi:{
+  demo:"CHẾ ĐỘ DEMO — dữ liệu mẫu, chưa kết nối máy chủ. Điền config.js để chạy thật.",
+  nav_bots:"Bot giao dịch",nav_pricing:"Thuê & Mua",nav_how:"Cách hoạt động",contact:"Liên hệ Zalo",login:"Đăng nhập",register:"Đăng ký",account:"Tài khoản",
+  hero_eye:"Expert Advisor cho MetaTrader 5",
+  hero_h:"Bot giao dịch được <em>nghiên cứu kỹ</em>, tối ưu <em>định kỳ</em>.",
+  hero_p:"Mỗi bot Amoralic bắt đầu từ việc mổ xẻ cơ chế giá, được kiểm định nhiều lớp và tối ưu lại theo chu kỳ khi thị trường đổi nhịp. Thuê theo tháng để trải nghiệm, hoặc sở hữu vĩnh viễn.",
+  hero_cta1:"Xem các bot",hero_cta2:"So sánh Thuê / Mua",
+  cyc_t:"QUY TRÌNH PHÁT TRIỂN",
+  cyc1:"Nghiên cứu cơ chế",cyc1s:"Phân tích hành vi giá, phiên, biến động",
+  cyc2:"Backtest dữ liệu tick",cyc2s:"Kiểm tra nhiều năm, nhiều chế độ thị trường",
+  cyc3:"Walk-forward & chạy thật",cyc3s:"Đo độ ổn định ngoài mẫu trước khi phát hành",
+  cyc4:"Tối ưu định kỳ",cyc4s:"Cập nhật tham số & phiên bản mới cho khách",
+  p1:"Cơ chế được nghiên cứu",p1s:"Logic vào lệnh, quản lý vốn và thoát lệnh được thiết kế có chủ đích — không ghép chỉ báo ngẫu nhiên.",
+  p2:"Tối ưu định kỳ",p2s:"Tham số được rà soát và tối ưu lại theo chu kỳ. Khách đang dùng nhận bản cập nhật trong tài khoản.",
+  p3:"License minh bạch",p3s:"Mỗi key gắn với tài khoản MT5 của bạn. Xem hạn dùng, tải bot, gia hạn ngay trong trang tài khoản.",
+  trial_badge:"Dùng thử {n} ngày miễn phí",trial_t:"Dùng thử miễn phí {n} ngày",trial_s:"Đầy đủ tính năng · 1 tài khoản MT5 · mỗi khách 1 lần",trial_btn:"Dùng thử ngay",trial_h:"Kích hoạt dùng thử",trial_acc:"Số tài khoản MT5 sẽ chạy thử",trial_acc_h:"Key gắn cố định với tài khoản này. Nên dùng tài khoản demo hoặc cent.",trial_go:"Nhận key dùng thử",trial_ok:"Đã kích hoạt dùng thử",trial_ok_s:"Key đã được gắn với tài khoản MT5 {acc} và hết hạn sau {n} ngày. Tải bot và xem hướng dẫn cài trong Tài khoản.",open_acct:"Mở Tài khoản",
+  e_trial_used:"Bạn đã dùng thử bot này rồi. Hãy chọn gói thuê để tiếp tục.",e_trial_account_used:"Tài khoản MT5 này đã được dùng thử bot này.",e_account_required:"Vui lòng nhập số tài khoản MT5.",e_trial_disabled:"Bot này hiện không mở dùng thử.",
+  bots_k:"Danh mục",bots_h:"Các bot đang phát hành",all:"Tất cả",
+  from:"Từ",month:"tháng",per_month:"/tháng",view:"Chi tiết",no_bots:"Chưa có bot nào đang mở bán.",
+  s_profit:"Lợi nhuận",s_dd:"Max DD",s_pf:"PF",s_wr:"Win rate",s_trades:"Số lệnh",s_period:"Giai đoạn",
+  backtest:"Backtest",live:"Tài khoản thật",optimized:"Tối ưu",version:"Phiên bản",
+  risk:"Rủi ro",risk_l:["","Thấp","Trung bình","Cao"],
+  symbols:"Cặp tiền",tf:"Khung",strategy:"Chiến lược",mindep:"Vốn tối thiểu",
+  features:"Điểm nổi bật",choose_plan:"Chọn gói",report:"Xem báo cáo đầy đủ ↗",
+  rent:"Thuê",buy:"Mua vĩnh viễn",lifetime:"Vĩnh viễn",accounts:"tài khoản MT5",
+  buy_now:"Đặt mua",rent_now:"Đặt thuê",
+  modes_k:"Hình thức",modes_h:"Thuê để thử, mua để sở hữu",modes_p:"Cả hai hình thức đều dùng chung một bot, cùng bản cập nhật. Khác nhau ở thời hạn sử dụng.",
+  rent_p:"Phù hợp khi muốn chạy thử trên tài khoản của chính bạn trước.",
+  rent0:"Mỗi bot có thể dùng thử miễn phí trước khi thuê — một lần cho mỗi khách.",
+  rent1:"Trả theo tháng / quý / năm",rent2:"Nhận mọi bản tối ưu trong thời gian thuê",rent3:"Gia hạn tiếp, hoặc nâng lên gói mua",
+  buy_p:"Sở hữu quyền sử dụng không giới hạn thời gian.",
+  buy1:"Thanh toán một lần, dùng vĩnh viễn",buy2:"Cập nhật phiên bản tối ưu định kỳ",buy3:"Hỗ trợ cài đặt qua Zalo",
+  how_k:"Quy trình",how_h:"Từ lúc chọn bot đến khi bot chạy",
+  h1:"Chọn bot & gói",h1s:"Xem thông số, chọn thuê hoặc mua, nhập số tài khoản MT5.",
+  h2:"Chuyển khoản",h2s:"Chuyển khoản theo mã đơn, gửi xác nhận qua Zalo.",
+  h3:"Nhận License Key",h3s:"Sau khi xác nhận, key và file bot xuất hiện trong trang tài khoản.",
+  h4:"Cài lên MT5",h4s:"Gắn bot vào chart, nhập key. Bot tự kiểm tra license và bắt đầu chạy.",
+  risk_h:"Cảnh báo rủi ro",
+  risk1:"Giao dịch ngoại hối, vàng và CFD có đòn bẩy mang rủi ro cao và có thể mất toàn bộ vốn. Kết quả backtest và quá khứ không đảm bảo lợi nhuận trong tương lai.",
+  risk2:"Bot là công cụ hỗ trợ giao dịch, không phải lời khuyên đầu tư. Bạn tự chịu trách nhiệm về quyết định vốn, sàn và mức rủi ro của mình. Hãy chạy thử trên tài khoản demo hoặc cent trước.",
+  faq_h:"Câu hỏi thường gặp",
+  faq:[
+    ["Có được dùng thử không?","Có. Bot có nhãn “Dùng thử” cho phép chạy miễn phí 7 ngày trên 1 tài khoản MT5, mỗi khách và mỗi tài khoản MT5 được dùng thử 1 lần cho mỗi bot. Hết hạn thử, bạn có thể gia hạn ngay trên chính key đó."],
+    ["Một license dùng được cho mấy tài khoản?","Mỗi gói ghi rõ số tài khoản MT5. Lần đầu bot chạy, số tài khoản sẽ tự gắn vào key. Cần đổi tài khoản, nhắn Zalo để được reset."],
+    ["Bot có chạy trên sàn bất kỳ không?","Bot chạy trên MetaTrader 5 với mọi sàn cho phép EA. Thông số tối ưu theo cặp và khung trong mô tả từng bot; spread và phí sàn ảnh hưởng trực tiếp tới kết quả."],
+    ["Mất mạng thì bot có dừng không?","Bot kiểm tra license định kỳ. Nếu mất kết nối tạm thời, bot vẫn chạy trong thời gian ân hạn 24 giờ."],
+    ["Hết hạn thuê thì lệnh đang mở thế nào?","Bot ngừng mở lệnh mới nhưng vẫn quản lý các lệnh đang chạy, để bạn không bị bỏ lại vị thế giữa chừng."],
+    ["Có được chạy thử trong Strategy Tester không?","Có. Bot chạy được trong Strategy Tester của MT5 để bạn tự kiểm tra trước khi chạy thật."],
+    ["Bao lâu thì nhận được key?","Sau khi xác nhận chuyển khoản qua Zalo, key được cấp trong giờ làm việc, thường trong vòng 30 phút."]
+  ],
+  rights:"Bản quyền thuộc tác giả.",
+  f_name:"Họ tên",f_zalo:"Số Zalo",f_pw:"Mật khẩu",forgot:"Quên mật khẩu?",
+  f_acc:"Số tài khoản MT5 (không bắt buộc)",f_acc_h:"Để trống thì key tự gắn tài khoản ở lần chạy đầu tiên.",f_note:"Ghi chú",
+  order_h:"Xác nhận đơn",order_btn:"Tạo đơn hàng",bot:"Bot",plan:"Gói",amount:"Số tiền",renew_of:"Gia hạn key",
+  pay_h:"Thanh toán",pay_code:"Mã đơn",pay_bank:"Ngân hàng",pay_acc:"Số tài khoản",pay_holder:"Chủ tài khoản",pay_content:"Nội dung CK",
+  pay_note:"Sau khi chuyển khoản, bấm “Gửi xác nhận qua Zalo” và dán nội dung đã sao chép. Key sẽ hiện trong Tài khoản > License ngay khi đơn được duyệt.",
+  pay_zalo:"Gửi xác nhận qua Zalo",pay_copy:"Sao chép tin nhắn",pay_no_bank:"Thông tin chuyển khoản sẽ được gửi qua Zalo.",
+  acct_h:"Tài khoản của tôi",t_lic:"License",t_ord:"Đơn hàng",t_setup:"Hướng dẫn cài",t_me:"Thông tin",
+  no_lic:"Bạn chưa có license nào.",no_ord:"Chưa có đơn hàng.",
+  expires:"Hết hạn",accs:"Tài khoản",last_check:"Lần chạy cuối",download:"Tải bot (.ex5)",renew:"Gia hạn",copy:"Sao chép",copied:"Đã sao chép",
+  st_active:"Đang hoạt động",st_expired:"Hết hạn",st_suspended:"Tạm khóa",st_revoked:"Thu hồi",
+  o_pending:"Chờ xác nhận",o_paid:"Đã duyệt",o_cancelled:"Đã hủy",
+  date:"Ngày",status:"Trạng thái",logout:"Đăng xuất",save:"Lưu",saved:"Đã lưu",
+  need_login:"Vui lòng đăng nhập để đặt đơn.",check_mail:"Kiểm tra email để xác nhận tài khoản, sau đó đăng nhập.",reset_sent:"Đã gửi email đặt lại mật khẩu.",
+  setup:[
+    "Tải file .ex5 ở tab License, mở MT5 > File > Open Data Folder > MQL5 > Experts, chép file vào đó rồi bấm Refresh trong Navigator.",
+    "Vào Tools > Options > Expert Advisors, tích “Allow WebRequest for listed URL” và thêm địa chỉ: {URL}",
+    "Kéo bot vào chart đúng cặp tiền/khung khuyến nghị, bật Algo Trading.",
+    "Ở tab Inputs, dán License Key vào ô License Key rồi bấm OK. Góc chart hiện “LICENSE OK” là bot đã sẵn sàng.",
+    "Nên chạy trên VPS để bot hoạt động 24/5 không gián đoạn."
+  ]
+},
+en:{
+  demo:"DEMO MODE — sample data, no server connected. Fill in config.js to go live.",
+  nav_bots:"Trading bots",nav_pricing:"Rent & Buy",nav_how:"How it works",contact:"Contact on Zalo",login:"Sign in",register:"Sign up",account:"Account",
+  hero_eye:"Expert Advisors for MetaTrader 5",
+  hero_h:"Trading bots built on <em>researched</em> mechanics, <em>re-optimized</em> on schedule.",
+  hero_p:"Every Amoralic bot starts with a close study of price mechanics, goes through layered validation, and is re-optimized as market conditions shift. Rent monthly to try it, or own it for life.",
+  hero_cta1:"Browse bots",hero_cta2:"Compare Rent / Buy",
+  cyc_t:"DEVELOPMENT CYCLE",
+  cyc1:"Mechanism research",cyc1s:"Price behavior, sessions, volatility",
+  cyc2:"Tick-data backtests",cyc2s:"Multi-year, multiple market regimes",
+  cyc3:"Walk-forward & live",cyc3s:"Out-of-sample stability before release",
+  cyc4:"Scheduled re-optimization",cyc4s:"Updated parameters & versions for clients",
+  p1:"Researched mechanics",p1s:"Entry logic, money management and exits are designed on purpose — not random indicator stacking.",
+  p2:"Periodic optimization",p2s:"Parameters are reviewed and re-optimized on a cycle. Active clients get updates in their account.",
+  p3:"Transparent licensing",p3s:"Each key is bound to your MT5 account. See expiry, download, and renew from your account page.",
+  trial_badge:"{n}-day free trial",trial_t:"Free {n}-day trial",trial_s:"Full features · 1 MT5 account · once per customer",trial_btn:"Start trial",trial_h:"Activate free trial",trial_acc:"MT5 account to run the trial on",trial_acc_h:"The key is locked to this account. A demo or cent account is recommended.",trial_go:"Get trial key",trial_ok:"Trial activated",trial_ok_s:"Your key is bound to MT5 account {acc} and expires in {n} days. Download the bot and setup guide from your Account.",open_acct:"Open Account",
+  e_trial_used:"You have already trialed this bot. Choose a rental plan to continue.",e_trial_account_used:"This MT5 account has already trialed this bot.",e_account_required:"Please enter your MT5 account number.",e_trial_disabled:"Trials are not available for this bot.",
+  bots_k:"Catalog",bots_h:"Bots currently available",all:"All",
+  from:"From",month:"month",per_month:"/mo",view:"Details",no_bots:"No bots are on sale yet.",
+  s_profit:"Net profit",s_dd:"Max DD",s_pf:"PF",s_wr:"Win rate",s_trades:"Trades",s_period:"Period",
+  backtest:"Backtest",live:"Live account",optimized:"Optimized",version:"Version",
+  risk:"Risk",risk_l:["","Low","Medium","High"],
+  symbols:"Symbols",tf:"Timeframe",strategy:"Strategy",mindep:"Min. deposit",
+  features:"Highlights",choose_plan:"Choose a plan",report:"View full report ↗",
+  rent:"Rent",buy:"Lifetime",lifetime:"Lifetime",accounts:"MT5 account(s)",
+  buy_now:"Order",rent_now:"Order",
+  modes_k:"Options",modes_h:"Rent to try, buy to own",modes_p:"Both options run the same bot with the same updates. Only the term differs.",
+  rent_p:"Best when you want to test on your own account first.",
+  rent0:"Most bots offer a free trial before renting — once per customer.",
+  rent1:"Pay monthly / quarterly / yearly",rent2:"All optimizations during your term",rent3:"Renew, or upgrade to lifetime",
+  buy_p:"Unlimited-term usage rights.",
+  buy1:"One payment, lifetime use",buy2:"Periodic optimized versions",buy3:"Setup support via Zalo",
+  how_k:"Process",how_h:"From choosing a bot to running it",
+  h1:"Pick bot & plan",h1s:"Check the specs, choose rent or buy, enter your MT5 account.",
+  h2:"Transfer",h2s:"Pay with the order code, send confirmation via Zalo.",
+  h3:"Get your key",h3s:"Once confirmed, key and bot file appear in your account.",
+  h4:"Install on MT5",h4s:"Attach to chart, paste the key. The bot validates and starts.",
+  risk_h:"Risk warning",
+  risk1:"Leveraged trading in forex, gold and CFDs carries a high level of risk and you may lose all of your capital. Backtests and past results do not guarantee future returns.",
+  risk2:"Bots are trading tools, not investment advice. You are responsible for your capital, broker and risk settings. Test on a demo or cent account first.",
+  faq_h:"Frequently asked questions",
+  faq:[
+    ["Is there a free trial?","Yes. Bots marked “Trial” can run free for 7 days on one MT5 account, once per customer and per MT5 account for each bot. When it ends, you can renew the same key directly."],
+    ["How many accounts per license?","Each plan states its MT5 account limit. The account binds automatically on first run. Need to switch? Message us on Zalo for a reset."],
+    ["Does it work with any broker?","Any MetaTrader 5 broker that allows EAs. Parameters are tuned per symbol and timeframe listed for each bot; spread and fees directly affect results."],
+    ["What if my connection drops?","The bot re-checks its license periodically and keeps running through a 24-hour grace period on temporary outages."],
+    ["What happens to open trades when a rental ends?","The bot stops opening new trades but keeps managing open ones, so you aren't left with unmanaged positions."],
+    ["Can I run it in the Strategy Tester?","Yes. The bot runs in MT5's Strategy Tester so you can verify it yourself first."],
+    ["How fast do I get my key?","After transfer confirmation via Zalo, keys are issued during business hours, usually within 30 minutes."]
+  ],
+  rights:"All rights reserved.",
+  f_name:"Full name",f_zalo:"Zalo / phone",f_pw:"Password",forgot:"Forgot password?",
+  f_acc:"MT5 account number (optional)",f_acc_h:"Leave blank to bind automatically on first run.",f_note:"Note",
+  order_h:"Confirm order",order_btn:"Create order",bot:"Bot",plan:"Plan",amount:"Amount",renew_of:"Renewing key",
+  pay_h:"Payment",pay_code:"Order code",pay_bank:"Bank",pay_acc:"Account no.",pay_holder:"Account holder",pay_content:"Transfer note",
+  pay_note:"After transferring, tap “Confirm via Zalo” and paste the copied message. Your key will appear under Account > Licenses once approved.",
+  pay_zalo:"Confirm via Zalo",pay_copy:"Copy message",pay_no_bank:"Payment details will be sent via Zalo.",
+  acct_h:"My account",t_lic:"Licenses",t_ord:"Orders",t_setup:"Setup guide",t_me:"Profile",
+  no_lic:"You have no licenses yet.",no_ord:"No orders yet.",
+  expires:"Expires",accs:"Accounts",last_check:"Last run",download:"Download (.ex5)",renew:"Renew",copy:"Copy",copied:"Copied",
+  st_active:"Active",st_expired:"Expired",st_suspended:"Suspended",st_revoked:"Revoked",
+  o_pending:"Pending",o_paid:"Approved",o_cancelled:"Cancelled",
+  date:"Date",status:"Status",logout:"Sign out",save:"Save",saved:"Saved",
+  need_login:"Please sign in to place an order.",check_mail:"Check your email to confirm, then sign in.",reset_sent:"Password reset email sent.",
+  setup:[
+    "Download the .ex5 from the Licenses tab. In MT5: File > Open Data Folder > MQL5 > Experts, copy the file there, then Refresh in Navigator.",
+    "Tools > Options > Expert Advisors: tick “Allow WebRequest for listed URL” and add: {URL}",
+    "Drag the bot onto the recommended symbol/timeframe chart and enable Algo Trading.",
+    "In Inputs, paste your key into License Key and press OK. “LICENSE OK” in the chart corner means it's ready.",
+    "Run it on a VPS for uninterrupted 24/5 operation."
+  ]
+}};
+let LANG = (()=>{try{return localStorage.getItem('aml_lang')||'vi'}catch(e){return 'vi'}})();
+const t = k => (T[LANG][k] ?? T.vi[k] ?? k);
+
+/* ===================== DATA LAYER ===================== */
+const CFG = window.AML_CONFIG || {};
+const DEMO = !CFG.SUPABASE_URL || !window.supabase;
+const sb = DEMO ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+
+const DEMO_DATA = {
+  settings:{brand_name:"AMORALIC SMART BOT",zalo_phone:"0900000000",bank_name:"Vietcombank",bank_bin:"970436",bank_account:"0000000000",bank_holder:"NGUYEN VAN A",contact_email:"hello@example.com",telegram:""},
+  bots:[
+    {id:"b1",trial_days:7,slug:"queen-hedge",name:"Queen Hedge",strategy:"Hedge",symbols:["XAUUSD"],timeframe:"M30",risk_level:2,min_deposit_usd:1000,version:"2.3",last_optimized:"2026-11-15",report_url:"",file_path:"queen-hedge/2.3/QueenHedge.ex5",sort:1,
+     tagline_vi:"Hedge thích ứng theo xu hướng: để lệnh đúng chạy, khóa rủi ro khi đi sai.",tagline_en:"Adaptive trend hedging: let winners run, lock risk on losers.",
+     description_vi:"Khi lệnh đi đúng hướng, bot giữ lệnh chạy. Khi giá đi ngược, bot mở hedge để khóa rủi ro, giảm dần lệnh sai bằng lợi nhuận hedge, và thoát đồng loạt bằng Global SL.\n\nHedge gap tính theo ATR thay vì số giá cố định, có kill-switch theo % equity.",
+     description_en:"Winning trades are left to run. When price turns against the position, the bot hedges to lock risk, trims the losing leg using hedge profits, and exits together through a Global SL.\n\nHedge gap scales with ATR, with an equity-based kill-switch.",
+     features_vi:["Hedge gap theo ATR","Kill-switch theo % equity","Dashboard Net P&L thực trên chart","Nút điều khiển: Pause, Close hedge, Close all"],
+     features_en:["ATR-based hedge gap","Equity % kill-switch","Real net P&L dashboard on chart","Controls: Pause, Close hedge, Close all"],
+     stats:{source:"backtest",period:"01/2023 – 10/2026",net_profit_pct:0,max_dd_pct:0,profit_factor:0,win_rate:0,trades:0}},
+    {id:"b2",trial_days:7,slug:"amoralic-pingpong",name:"Amoralic PingPong",strategy:"Grid",symbols:["XAUUSD"],timeframe:"M5",risk_level:3,min_deposit_usd:500,version:"1.4",last_optimized:"2026-11-20",report_url:"",file_path:"",sort:2,
+     tagline_vi:"Grid hai chiều dày cho phiên Á, đóng dần lệnh lời, giữ và phục hồi lệnh lỗ.",tagline_en:"Dense two-way grid for the Asian session with gradual profit taking.",
+     description_vi:"Grid hai chiều với bước lưới do bạn đặt. Lệnh có lời được đóng dần, lệnh lỗ được giữ và phục hồi khi giá quay lại. Cuối phiên ưu tiên đóng toàn bộ.",
+     description_en:"Two-way grid with a user-defined step. Profitable orders close progressively; losing ones are held and recovered when price returns. Prioritizes flattening near session end.",
+     features_vi:["Giờ giao dịch theo giờ Việt Nam","Đánh giá trạng thái thị trường trên M5","Giới hạn drawdown theo %"],
+     features_en:["Trading hours in Vietnam time","Regime filter on M5","Percent drawdown limit"],
+     stats:{source:"backtest",period:"06/2024 – 10/2026",net_profit_pct:0,max_dd_pct:0,profit_factor:0,win_rate:0,trades:0}},
+    {id:"b3",trial_days:0,slug:"amoralic-orb",name:"Amoralic ORB Hybrid",strategy:"Breakout",symbols:["XAUUSD","US30"],timeframe:"M15",risk_level:1,min_deposit_usd:300,version:"1.0",last_optimized:"2026-11-28",report_url:"",file_path:"",sort:3,
+     tagline_vi:"Phá vỡ vùng mở phiên, kết hợp module riêng cho thị trường đi ngang.",tagline_en:"Opening-range breakout with a dedicated sideways-market module.",
+     description_vi:"Mỗi module chiến lược có công tắc bật/tắt riêng để bạn tự kiểm tra từng phần hoặc kết hợp.",
+     description_en:"Each strategy module has its own on/off switch so you can test them alone or combined.",
+     features_vi:["Module bật/tắt độc lập","SL/TP cố định cho mọi lệnh"],features_en:["Independent module toggles","Fixed SL/TP on every trade"],
+     stats:{source:"live",period:"09/2026 – 11/2026",net_profit_pct:0,max_dd_pct:0,profit_factor:0,win_rate:0,trades:0}}
+  ],
+  plans:[
+    {id:"p1",bot_id:"b1",kind:"rent",duration_days:30,price_vnd:1500000,price_usd:59,max_accounts:1,sort:1},
+    {id:"p2",bot_id:"b1",kind:"rent",duration_days:90,price_vnd:3900000,price_usd:155,max_accounts:1,sort:2},
+    {id:"p3",bot_id:"b1",kind:"buy",duration_days:null,price_vnd:15000000,price_usd:590,max_accounts:2,sort:3},
+    {id:"p4",bot_id:"b2",kind:"rent",duration_days:30,price_vnd:1200000,price_usd:49,max_accounts:1,sort:1},
+    {id:"p5",bot_id:"b2",kind:"buy",duration_days:null,price_vnd:12000000,price_usd:470,max_accounts:2,sort:2},
+    {id:"p6",bot_id:"b3",kind:"rent",duration_days:30,price_vnd:900000,price_usd:36,max_accounts:1,sort:1},
+    {id:"p7",bot_id:"b3",kind:"rent",duration_days:365,price_vnd:8000000,price_usd:315,max_accounts:1,sort:2}
+  ],
+  user:null, orders:[], licenses:[]
+};
+
+const api = {
+  async settings(){
+    if(DEMO) return DEMO_DATA.settings;
+    const {data} = await sb.from('settings').select('*');
+    return Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
+  },
+  async bots(){
+    if(DEMO) return DEMO_DATA.bots.map(b=>({...b,plans:DEMO_DATA.plans.filter(p=>p.bot_id===b.id)}));
+    const {data,error} = await sb.from('bots').select('*, plans(*)').eq('is_active',true).order('sort');
+    if(error) throw error;
+    return data.map(b=>({...b,plans:(b.plans||[]).filter(p=>p.is_active).sort((a,c)=>a.sort-c.sort)}));
+  },
+  async user(){
+    if(DEMO) return DEMO_DATA.user;
+    const {data} = await sb.auth.getSession(); return data.session?.user || null;
+  },
+  onAuth(cb){ if(!DEMO) sb.auth.onAuthStateChange((_e,s)=>cb(s?.user||null)); },
+  async signIn(email,password){
+    if(DEMO){ DEMO_DATA.user={id:'u1',email}; return; }
+    const {error} = await sb.auth.signInWithPassword({email,password}); if(error) throw error;
+  },
+  async signUp(email,password,meta){
+    if(DEMO){ DEMO_DATA.user={id:'u1',email,user_metadata:meta}; return {session:true}; }
+    const {data,error} = await sb.auth.signUp({email,password,options:{data:meta,emailRedirectTo:location.origin+location.pathname}});
+    if(error) throw error; return data;
+  },
+  async signOut(){ if(DEMO){DEMO_DATA.user=null;return;} await sb.auth.signOut(); },
+  async resetPw(email){ if(DEMO) return; const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) throw error; },
+  async profile(){
+    if(DEMO) return {email:DEMO_DATA.user?.email,full_name:'Demo',zalo:'',phone:''};
+    const u=await this.user(); const {data}=await sb.from('profiles').select('*').eq('id',u.id).single(); return data;
+  },
+  async saveProfile(p){
+    if(DEMO) return; const u=await this.user();
+    const {error}=await sb.from('profiles').update({full_name:p.full_name,zalo:p.zalo,phone:p.phone}).eq('id',u.id); if(error) throw error;
+  },
+  async placeOrder(planId,account,note,renewId){
+    if(DEMO){
+      const pl=DEMO_DATA.plans.find(p=>p.id===planId);
+      const o={id:'o'+Date.now(),code:'AM'+new Date().toISOString().slice(2,10).replace(/-/g,'')+Math.random().toString(36).slice(2,6).toUpperCase(),plan_id:planId,bot_id:pl.bot_id,license_id:renewId||null,mt5_account:account||null,amount_vnd:pl.price_vnd,status:'pending',created_at:new Date().toISOString()};
+      DEMO_DATA.orders.unshift(o); return o;
+    }
+    const {data,error}=await sb.rpc('place_order',{p_plan:planId,p_account:account||null,p_note:note||null,p_renew:renewId||null});
+    if(error) throw error; return data;
+  },
+  async startTrial(botId,account){
+    if(DEMO){
+      const b=DEMO_DATA.bots.find(x=>x.id===botId);
+      if(DEMO_DATA.licenses.some(l=>l.bot_id===botId&&l.trial)) throw new Error('trial_used');
+      const l={id:'l'+Date.now(),license_key:'AMRL-'+Array.from({length:3},()=>Math.random().toString(36).slice(2,6).toUpperCase()).join('-'),bot_id:botId,kind:'trial',trial:true,max_accounts:1,accounts:[account],expires_at:new Date(Date.now()+b.trial_days*864e5).toISOString(),status:'active'};
+      DEMO_DATA.licenses.unshift(l); return l;
+    }
+    const {data,error}=await sb.rpc('start_trial',{p_bot:botId,p_account:account}); if(error) throw error; return data;
+  },
+  async myOrders(){
+    if(DEMO) return DEMO_DATA.orders.map(o=>({...o,bots:DEMO_DATA.bots.find(b=>b.id===o.bot_id),plans:DEMO_DATA.plans.find(p=>p.id===o.plan_id)}));
+    const {data}=await sb.from('orders').select('*, bots(name,slug), plans(*)').order('created_at',{ascending:false}); return data||[];
+  },
+  async myLicenses(){
+    if(DEMO){
+      if(!DEMO_DATA.licenses.length) DEMO_DATA.licenses.push({id:'l1',license_key:'AMRL-7Q3K-M9XP-4HTR',bot_id:'b1',kind:'rent',max_accounts:1,accounts:['51234567'],expires_at:new Date(Date.now()+18*864e5).toISOString(),status:'active',last_check_at:new Date(Date.now()-36e5).toISOString()});
+      return DEMO_DATA.licenses.map(l=>({...l,bots:DEMO_DATA.bots.find(b=>b.id===l.bot_id)}));
+    }
+    const {data}=await sb.from('licenses').select('*, bots(id,name,slug,version,file_path)').order('created_at',{ascending:false}); return data||[];
+  },
+  async downloadUrl(path){
+    if(DEMO) throw new Error('Demo: chưa có file thật');
+    const {data,error}=await sb.storage.from('bot-files').createSignedUrl(path,120,{download:true}); if(error) throw error; return data.signedUrl;
+  }
+};
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>Number(n||0).toLocaleString('vi-VN')+'đ';
+const usd=n=>'$'+Number(n).toLocaleString('en-US');
+const price=p=> (LANG==='en' && p.price_usd) ? usd(p.price_usd) : vnd(p.price_vnd);
+const fmtDate=d=> d? new Date(d).toLocaleDateString(LANG==='vi'?'vi-VN':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
+const fmtDT=d=> d? new Date(d).toLocaleString(LANG==='vi'?'vi-VN':'en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
+const L=(o,f)=> o[f+'_'+LANG] || o[f+'_vi'] || '';
+function planLabel(p){
+  if(p.name_vi||p.name_en) return L(p,'name');
+  if(p.kind==='buy'||!p.duration_days) return t('buy');
+  const d=p.duration_days;
+  if(LANG==='vi'){ if(d%365===0) return `${t('rent')} ${d/365} năm`; if(d%30===0) return `${t('rent')} ${d/30} tháng`; return `${t('rent')} ${d} ngày`; }
+  if(d%365===0) return `Rent ${d/365} year${d>365?'s':''}`; if(d%30===0) return `Rent ${d/30} month${d>30?'s':''}`; return `Rent ${d} days`;
+}
+function fromPrice(b){
+  const r=b.plans.filter(p=>p.kind==='rent'&&p.duration_days);
+  if(r.length){ const best=r.reduce((a,p)=>{const m=p.price_vnd/(p.duration_days/30);return m<a.m?{m,p}:a},{m:Infinity});
+    const p=best.p, per=p.duration_days/30;
+    return {txt: LANG==='en'&&p.price_usd ? usd(Math.round(p.price_usd/per)) : vnd(Math.round(p.price_vnd/per/1000)*1000), suf:t('per_month')}; }
+  const b2=b.plans[0]; return b2? {txt:price(b2),suf:''} : null;
+}
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
+async function copy(txt){try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();} toast(t('copied'));}
+function statCell(lbl,v,cls=''){return `<div class="stat"><small>${lbl}</small><b class="${cls}">${v}</b></div>`}
+function num(v,suf='',dec=1){ return (v===null||v===undefined||v===''||Number(v)===0) ? '—' : Number(v).toFixed(dec).replace(/\.0+$/,'')+suf; }
+
+/* ===================== STATE ===================== */
+let SETTINGS={}, BOTS=[], USER=null, FILTER='all', CUR={bot:null,plan:null,renew:null};
+
+/* ===================== RENDER ===================== */
+function applyI18n(){
+  document.documentElement.lang=LANG;
+  $$('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  $$('[data-i18n-html]').forEach(e=>e.innerHTML=t(e.dataset.i18nHtml));
+  $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  $('#acctBtn').textContent = USER ? t('account') : t('login');
+  $('#faqList').innerHTML = t('faq').map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  renderFilters(); renderBots();
+}
+function renderFilters(){
+  const strat=[...new Set(BOTS.map(b=>b.strategy).filter(Boolean))];
+  const sym=[...new Set(BOTS.flatMap(b=>b.symbols||[]))];
+  const items=[['all',t('all')],...strat.map(s=>['s:'+s,s]),...sym.map(s=>['y:'+s,s])];
+  $('#filters').innerHTML = BOTS.length>1 ? items.map(([k,l])=>`<button class="chip ${FILTER===k?'on':''}" data-f="${esc(k)}">${esc(l)}</button>`).join('') : '';
+}
+function renderBots(){
+  const list=BOTS.filter(b=>FILTER==='all'||(FILTER.startsWith('s:')&&b.strategy===FILTER.slice(2))||(FILTER.startsWith('y:')&&(b.symbols||[]).includes(FILTER.slice(2))));
+  if(!list.length){ $('#botList').innerHTML=`<div class="empty">${t('no_bots')}</div>`; return; }
+  $('#botList').innerHTML = list.map(b=>{
+    const s=b.stats||{}, fp=fromPrice(b);
+    return `<article class="bot" data-bot="${b.id}">
+      <div class="bot-top"><div><div class="bot-name">${esc(b.name)}</div><div class="bot-meta">${esc(b.strategy||'')} · ${esc((b.symbols||[]).join(', '))} · ${esc(b.timeframe||'')}</div></div>
+        <div class="risk r${b.risk_level}" title="${t('risk')}">${t('risk')}&nbsp;<i></i><i></i><i></i></div></div>
+      <div class="bot-tag">${esc(L(b,'tagline'))}${b.trial_days>0?`<br><span class="tbadge">${t('trial_badge').replace('{n}',b.trial_days)}</span>`:''}</div>
+      <div>
+        <div class="stats">${statCell(t('s_profit'),num(s.net_profit_pct,'%'),'up')}${statCell(t('s_dd'),num(s.max_dd_pct,'%'),'dn')}${statCell(t('s_pf'),num(s.profit_factor,'',2))}${statCell(t('s_wr'),num(s.win_rate,'%'))}</div>
+        <div class="src" style="margin-top:8px"><span class="pill ${s.source==='live'?'live':''}">${s.source==='live'?t('live'):t('backtest')}${s.period?' · '+esc(s.period):''}</span><span>${t('optimized')} ${fmtDate(b.last_optimized)} · v${esc(b.version||'1.0')}</span></div>
+      </div>
+      <div class="bot-foot"><div class="from"><small>${t('from')}</small>${fp?`<b>${fp.txt}</b><small style="display:inline">${fp.suf}</small>`:'<b>—</b>'}</div><span class="btn btn-line btn-sm">${t('view')} →</span></div>
+    </article>`}).join('');
+}
+function openBot(id, renewLic=null){
+  const b=BOTS.find(x=>x.id===id); if(!b) return;
+  CUR={bot:b,plan:null,renew:renewLic};
+  const s=b.stats||{}, feats=b['features_'+LANG]?.length?b['features_'+LANG]:(b.features_vi||[]);
+  const plans = renewLic ? b.plans : b.plans;
+  $('#dSlug').textContent=b.slug;
+  $('#dBody').innerHTML=`
+    <h2>${esc(b.name)}</h2>
+    <div class="bot-meta" style="margin-top:4px">${esc(b.strategy||'')} · v${esc(b.version||'1.0')} · ${t('optimized')} ${fmtDate(b.last_optimized)}</div>
+    <p class="desc">${esc(L(b,'description')||L(b,'tagline'))}</p>
+    ${feats.length?`<div class="h5">${t('features')}</div><ul class="feat">${feats.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
+    <div class="spec">
+      <div><small>${t('symbols')}</small><b>${esc((b.symbols||[]).join(', ')||'—')}</b></div>
+      <div><small>${t('tf')}</small><b>${esc(b.timeframe||'—')}</b></div>
+      <div><small>${t('mindep')}</small><b>${b.min_deposit_usd?usd(b.min_deposit_usd):'—'}</b></div>
+      <div><small>${t('risk')}</small><b>${t('risk_l')[b.risk_level]||'—'}</b></div>
+      <div><small>${t('s_profit')}</small><b class="up">${num(s.net_profit_pct,'%')}</b></div>
+      <div><small>${t('s_dd')}</small><b class="dn">${num(s.max_dd_pct,'%')}</b></div>
+      <div><small>${t('s_pf')}</small><b>${num(s.profit_factor,'',2)}</b></div>
+      <div><small>${t('s_trades')}</small><b>${num(s.trades,'',0)}</b></div>
+      <div style="grid-column:1/-1"><small>${t('s_period')}</small><b>${s.source==='live'?t('live'):t('backtest')} · ${esc(s.period||'—')}</b></div>
+    </div>
+    ${b.report_url?`<p style="margin:-12px 0 24px"><a class="link" href="${esc(b.report_url)}" target="_blank" rel="noopener">${t('report')}</a></p>`:''}
+    ${!renewLic&&b.trial_days>0?`<div class="trial"><svg width="26" height="26" fill="none" stroke="#b5861f" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>${t('trial_t').replace('{n}',b.trial_days)}</b><span>${t('trial_s')}</span></div><button class="btn btn-line btn-sm" id="trialGo">${t('trial_btn')}</button></div>`:''}
+    <div class="h5">${renewLic?t('renew')+' · '+esc(renewLic.license_key):t('choose_plan')}</div>
+    <div class="plans">${plans.map(p=>`
+      <div class="plan" data-plan="${p.id}"><span class="rd"></span>
+        <div><div class="plan-n">${esc(planLabel(p))}<span class="badge ${p.kind==='buy'?'buy':''}">${p.kind==='buy'?t('lifetime'):t('rent')}</span></div>
+        <div class="plan-s">${p.max_accounts} ${t('accounts')}</div></div>
+        <div class="plan-p">${price(p)}${p.kind==='rent'&&p.duration_days>30?`<small>≈ ${LANG==='en'&&p.price_usd?usd(Math.round(p.price_usd/(p.duration_days/30))):vnd(Math.round(p.price_vnd/(p.duration_days/30)/1000)*1000)}${t('per_month')}</small>`:''}</div>
+      </div>`).join('')||`<div class="empty">—</div>`}</div>
+    <button class="btn btn-gold" style="width:100%" id="orderGo" disabled>${t('buy_now')}</button>`;
+  show('drawer');
+}
+function show(id){ $('#ov').classList.add('on'); $('#'+id).classList.add('on'); }
+function hide(id){ $('#'+id).classList.remove('on'); if(!$$('.drawer.on,.modal.on').length) $('#ov').classList.remove('on'); }
+function hideAll(){ $$('.drawer.on,.modal.on').forEach(e=>e.classList.remove('on')); $('#ov').classList.remove('on'); }
+
+/* ===================== AUTH ===================== */
+let AUTH_MODE='in', AFTER_LOGIN=null;
+function openAuth(mode='in',after=null){
+  AUTH_MODE=mode; AFTER_LOGIN=after;
+  $$('[data-auth]').forEach(b=>b.classList.toggle('on',b.dataset.auth===mode));
+  $$('.up-only').forEach(e=>e.style.display=mode==='up'?'':'none');
+  $$('.in-only').forEach(e=>e.style.display=mode==='in'?'':'none');
+  $('#authTitle').textContent = mode==='in'?t('login'):t('register');
+  $('#authSubmit').textContent = mode==='in'?t('login'):t('register');
+  $('#authForm [name=password]').autocomplete = mode==='in'?'current-password':'new-password';
+  $('#authErr').textContent='';
+  show('mAuth');
+}
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)); const btn=$('#authSubmit'); btn.disabled=true; $('#authErr').textContent='';
+  try{
+    if(AUTH_MODE==='in'){ await api.signIn(f.email.trim(),f.password); }
+    else{ const r=await api.signUp(f.email.trim(),f.password,{full_name:f.full_name,zalo:f.zalo}); if(!r.session){ $('#authErr').textContent=t('check_mail'); btn.disabled=false; return; } }
+    USER=await api.user(); applyI18n(); hide('mAuth'); e.target.reset();
+    if(AFTER_LOGIN){ const fn=AFTER_LOGIN; AFTER_LOGIN=null; fn(); }
+  }catch(err){ $('#authErr').textContent=err.message; }
+  btn.disabled=false;
+});
+$('#forgot').addEventListener('click',async e=>{
+  e.preventDefault(); const em=$('#authForm [name=email]').value.trim(); if(!em){$('#authForm [name=email]').focus();return;}
+  try{ await api.resetPw(em); $('#authErr').textContent=t('reset_sent'); }catch(err){ $('#authErr').textContent=err.message; }
+});
+
+/* ===================== ORDER ===================== */
+function startOrder(){
+  if(!CUR.plan) return;
+  if(!USER){ toast(t('need_login')); openAuth('in',startOrder); return; }
+  const b=CUR.bot,p=CUR.plan;
+  $('#orderSum').innerHTML=`<div><span>${t('bot')}</span><b>${esc(b.name)}</b></div><div><span>${t('plan')}</span><b>${esc(planLabel(p))}</b></div>${CUR.renew?`<div><span>${t('renew_of')}</span><b>${esc(CUR.renew.license_key)}</b></div>`:''}<div><span>${t('amount')}</span><b style="color:var(--gold2)">${vnd(p.price_vnd)}</b></div>`;
+  $('#accField').style.display = CUR.renew ? 'none' : '';
+  $('#orderErr').textContent='';
+  show('mOrder');
+}
+$('#orderForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)); const btn=e.target.querySelector('button'); btn.disabled=true;
+  try{
+    const o=await api.placeOrder(CUR.plan.id,(f.account||'').replace(/\D/g,''),f.note,CUR.renew?.id);
+    e.target.reset(); hide('mOrder'); hide('drawer'); showPay(o,CUR.bot,CUR.plan);
+  }catch(err){ $('#orderErr').textContent = err.message==='too_many_pending' ? (LANG==='vi'?'Bạn đang có quá nhiều đơn chờ duyệt.':'Too many pending orders.') : err.message; }
+  btn.disabled=false;
+});
+function payMessage(o,bName,pName){
+  return LANG==='vi'
+    ? `Chào ${SETTINGS.brand_name||'AMORALIC SMART BOT'}, tôi đã chuyển khoản đơn ${o.code} — ${bName} — ${pName} — ${vnd(o.amount_vnd)}. Email: ${USER?.email||''}${o.mt5_account?'. TK MT5: '+o.mt5_account:''}`
+    : `Hi ${SETTINGS.brand_name||'AMORALIC SMART BOT'}, I've paid order ${o.code} — ${bName} — ${pName} — ${vnd(o.amount_vnd)}. Email: ${USER?.email||''}${o.mt5_account?'. MT5: '+o.mt5_account:''}`;
+}
+function showPay(o,b,p){
+  const S=SETTINGS, hasBank=S.bank_account&&S.bank_name;
+  const qr = S.bank_bin&&S.bank_account ? `https://img.vietqr.io/image/${encodeURIComponent(S.bank_bin)}-${encodeURIComponent(S.bank_account)}-compact2.png?amount=${o.amount_vnd}&addInfo=${encodeURIComponent(o.code)}&accountName=${encodeURIComponent(S.bank_holder||'')}` : '';
+  const msg=payMessage(o,b?.name||'',p?planLabel(p):'');
+  $('#payBody').innerHTML=`
+    ${hasBank?`<div class="pay">${qr?`<img class="qr" src="${qr}" alt="VietQR">`:'<div></div>'}
+      <div class="kv">
+        <div><span>${t('pay_code')}</span><b>${esc(o.code)}</b></div>
+        <div><span>${t('amount')}</span><b style="color:var(--gold2)">${vnd(o.amount_vnd)}</b></div>
+        <div><span>${t('pay_bank')}</span><b>${esc(S.bank_name)}</b></div>
+        <div><span>${t('pay_acc')}</span><b>${esc(S.bank_account)}<button class="copy" data-copy="${esc(S.bank_account)}">${t('copy')}</button></b></div>
+        <div><span>${t('pay_holder')}</span><b>${esc(S.bank_holder||'')}</b></div>
+        <div><span>${t('pay_content')}</span><b>${esc(o.code)}<button class="copy" data-copy="${esc(o.code)}">${t('copy')}</button></b></div>
+      </div></div>`
+    :`<div class="kv"><div><span>${t('pay_code')}</span><b>${esc(o.code)}</b></div><div><span>${t('amount')}</span><b>${vnd(o.amount_vnd)}</b></div></div><p class="hint" style="margin-top:10px">${t('pay_no_bank')}</p>`}
+    <div class="note-box">${t('pay_note')}</div>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn btn-line" style="flex:1" data-copy="${esc(msg)}">${t('pay_copy')}</button>
+      <a class="btn btn-gold" style="flex:1" href="${S.zalo_phone?'https://zalo.me/'+encodeURIComponent(S.zalo_phone):'#'}" target="_blank" rel="noopener" data-copyfirst="${esc(msg)}">${t('pay_zalo')}</a>
+    </div>`;
+  show('mPay');
+}
+
+/* ===================== TRIAL ===================== */
+const errMsg=err=>{ const k='e_'+(err.message||''); return T[LANG][k]?t(k):err.message; };
+function startTrial(){
+  const b=CUR.bot; if(!b) return;
+  if(!USER){ toast(t('need_login')); openAuth('in',startTrial); return; }
+  $('#trialBody').innerHTML=`<div class="kv" style="margin-bottom:18px"><div><span>${t('bot')}</span><b>${esc(b.name)}</b></div><div><span>${t('plan')}</span><b>${t('trial_t').replace('{n}',b.trial_days)}</b></div></div>
+    <form id="trialForm"><div class="field"><label>${t('trial_acc')}</label><input name="account" inputmode="numeric" required placeholder="vd 12345678"><span class="hint">${t('trial_acc_h')}</span></div>
+    <div class="err" id="trialErr"></div><button class="btn btn-gold" style="width:100%">${t('trial_go')}</button></form>`;
+  show('mTrial');
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='trialForm') return; e.preventDefault();
+  const acc=(new FormData(e.target).get('account')||'').replace(/\D/g,''), btn=e.target.querySelector('button'), b=CUR.bot;
+  if(acc.length<4){ $('#trialErr').textContent=t('e_account_required'); return; }
+  btn.disabled=true;
+  try{
+    const l=await api.startTrial(b.id,acc);
+    $('#trialBody').innerHTML=`<p style="font-weight:600;font-size:16px">${t('trial_ok')}</p>
+      <div class="key">${esc(l.license_key)}<button class="copy" data-copy="${esc(l.license_key)}">${t('copy')}</button></div>
+      <p class="hint" style="font-size:13px;margin-bottom:18px">${esc(t('trial_ok_s').replace('{acc}',acc).replace('{n}',b.trial_days))}</p>
+      <button class="btn btn-gold" style="width:100%" data-gotoacct>${t('open_acct')}</button>`;
+  }catch(err){ $('#trialErr').textContent=errMsg(err); btn.disabled=false; }
+});
+
+/* ===================== ACCOUNT ===================== */
+let ACCT_TAB='lic';
+async function openAcct(tab=ACCT_TAB){
+  if(!USER){ openAuth('in',()=>openAcct(tab)); return; }
+  ACCT_TAB=tab; $$('[data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at===tab));
+  show('mAcct'); const box=$('#acctBody'); box.innerHTML='<div class="hint">…</div>';
+  if(tab==='lic'){
+    const L_=await api.myLicenses();
+    box.innerHTML = L_.length ? L_.map(l=>{
+      const exp=l.expires_at&&new Date(l.expires_at)<new Date();
+      const st= l.status!=='active' ? l.status : (exp?'expired':'active');
+      const cls= st==='active'?'ok':'bad';
+      return `<div class="lic">
+        <div class="lic-top"><b style="font-size:16px">${esc(l.bots?.name||'')}${l.kind==='trial'?` <span class="tbadge" style="margin:0 0 0 6px">${LANG==='vi'?'Dùng thử':'Trial'}</span>`:''}</b><span class="st ${cls}">${t('st_'+st)}</span></div>
+        <div class="key">${esc(l.license_key)}<button class="copy" data-copy="${esc(l.license_key)}">${t('copy')}</button></div>
+        <div class="lic-meta"><span>${t('expires')}: <b>${l.expires_at?fmtDate(l.expires_at):t('lifetime')}</b></span><span>${t('accs')}: <b>${esc((l.accounts||[]).join(', ')||'—')}</b> (${(l.accounts||[]).length}/${l.max_accounts})</span><span>${t('last_check')}: <b>${fmtDT(l.last_check_at)}</b></span></div>
+        <div class="lic-act">
+          ${l.bots?.file_path&&st==='active'?`<button class="btn btn-gold btn-sm" data-dl="${esc(l.bots.file_path)}">${t('download')}${l.bots.version?' · v'+esc(l.bots.version):''}</button>`:''}
+          ${l.kind!=='buy'||l.expires_at?`<button class="btn btn-line btn-sm" data-renew="${l.id}" data-botid="${l.bot_id}">${t('renew')}</button>`:''}
+        </div></div>`}).join('') : `<div class="empty">${t('no_lic')}</div>`;
+    box._lics=L_;
+  }else if(tab==='ord'){
+    const O=await api.myOrders();
+    box.innerHTML = O.length ? `<div style="overflow-x:auto"><table class="t"><thead><tr><th>${t('pay_code')}</th><th>${t('bot')}</th><th>${t('plan')}</th><th>${t('amount')}</th><th>${t('date')}</th><th>${t('status')}</th></tr></thead><tbody>${O.map(o=>`<tr><td class="mono">${esc(o.code)}</td><td>${esc(o.bots?.name||'')}</td><td>${o.plans?esc(planLabel(o.plans)):''}</td><td class="mono">${vnd(o.amount_vnd)}</td><td>${fmtDate(o.created_at)}</td><td><span class="st ${o.status==='paid'?'ok':o.status==='pending'?'wait':'bad'}">${t('o_'+o.status)}</span>${o.status==='pending'?` <button class="link" data-repay="${o.id}">${t('pay_h')}</button>`:''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${t('no_ord')}</div>`;
+    box._orders=O;
+  }else if(tab==='setup'){
+    const url=CFG.SUPABASE_URL||'https://YOUR-PROJECT.supabase.co';
+    box.innerHTML=`<ol class="guide">${t('setup').map(s=>`<li><span>${esc(s).replace('{URL}',`<code>${esc(url)}</code>`)}</span></li>`).join('')}</ol>`;
+  }else{
+    const p=await api.profile()||{};
+    box.innerHTML=`<form id="meForm" style="max-width:420px">
+      <div class="field"><label>Email</label><input value="${esc(p.email||USER.email)}" disabled></div>
+      <div class="field"><label>${t('f_name')}</label><input name="full_name" value="${esc(p.full_name||'')}"></div>
+      <div class="field"><label>${t('f_zalo')}</label><input name="zalo" value="${esc(p.zalo||'')}"></div>
+      <div style="display:flex;gap:10px"><button class="btn btn-gold">${t('save')}</button><button type="button" class="btn btn-line" id="logout">${t('logout')}</button></div></form>`;
+  }
+}
+
+/* ===================== EVENTS ===================== */
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-close],[data-lang],[data-f],[data-bot],[data-plan],#orderGo,#trialGo,#acctBtn,[data-auth],[data-at],[data-copy],[data-copyfirst],[data-dl],[data-renew],[data-repay],[data-gotoacct],#logout,#ov');
+  if(!el) return;
+  if(el.id==='ov'||el.dataset.close!==undefined){ hideAll(); return; }
+  if(el.dataset.lang){ LANG=el.dataset.lang; try{localStorage.setItem('aml_lang',LANG)}catch(_){} applyI18n(); return; }
+  if(el.dataset.f){ FILTER=el.dataset.f; renderFilters(); renderBots(); return; }
+  if(el.dataset.bot){ openBot(el.dataset.bot); return; }
+  if(el.dataset.plan){ $$('.plan').forEach(p=>p.classList.toggle('on',p===el)); CUR.plan=CUR.bot.plans.find(p=>p.id===el.dataset.plan); const g=$('#orderGo'); g.disabled=false; g.textContent=CUR.plan.kind==='buy'?t('buy_now'):t('rent_now'); return; }
+  if(el.id==='orderGo'){ startOrder(); return; }
+  if(el.id==='trialGo'){ startTrial(); return; }
+  if(el.id==='acctBtn'){ USER?openAcct('lic'):openAuth('in'); return; }
+  if(el.dataset.auth){ openAuth(el.dataset.auth,AFTER_LOGIN); return; }
+  if(el.dataset.at){ openAcct(el.dataset.at); return; }
+  if(el.dataset.copyfirst!==undefined){ copy(el.dataset.copyfirst); if(el.getAttribute('href')==='#'){e.preventDefault();} return; }
+  if(el.dataset.copy!==undefined){ e.preventDefault(); copy(el.dataset.copy); return; }
+  if(el.dataset.dl){ try{ location.href=await api.downloadUrl(el.dataset.dl); }catch(err){ toast(err.message); } return; }
+  if(el.dataset.renew){ const lic=$('#acctBody')._lics.find(l=>l.id===el.dataset.renew); hide('mAcct'); openBot(el.dataset.botid,lic); return; }
+  if(el.dataset.repay){ const o=$('#acctBody')._orders.find(x=>x.id===el.dataset.repay); hide('mAcct'); showPay(o,o.bots,o.plans); return; }
+  if(el.dataset.gotoacct!==undefined){ hideAll(); openAcct('lic'); return; }
+  if(el.id==='logout'){ await api.signOut(); USER=null; hideAll(); applyI18n(); return; }
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='meForm') return; e.preventDefault();
+  try{ await api.saveProfile(Object.fromEntries(new FormData(e.target))); toast(t('saved')); }catch(err){ toast(err.message); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') hideAll(); });
+
+/* ===================== INIT ===================== */
+(async function init(){
+  $('#yr').textContent=new Date().getFullYear();
+  if(DEMO) $('#demoBar').hidden=false;
+  try{
+    [SETTINGS,BOTS,USER]=await Promise.all([api.settings(),api.bots(),api.user()]);
+  }catch(err){ console.error(err); BOTS=[]; }
+  const brand=(SETTINGS.brand_name||'AMORALIC SMART BOT').toUpperCase();
+  const [w1,...wr]=brand.split(' '); $('#brand').innerHTML=esc(w1)+(wr.length?' <em>'+esc(wr.join(' '))+'</em>':''); $('#brandF').textContent=brand;
+  document.title=brand+' — Forex Trading Bots';
+  const z=SETTINGS.zalo_phone; const zt=$('#zaloTop');
+  if(z){ zt.href='https://zalo.me/'+encodeURIComponent(z); } else zt.style.display='none';
+  $('#footLinks').innerHTML=[
+    z&&`<a href="https://zalo.me/${encodeURIComponent(z)}" target="_blank" rel="noopener">Zalo ${esc(z)}</a>`,
+    SETTINGS.contact_email&&`<a href="mailto:${esc(SETTINGS.contact_email)}">${esc(SETTINGS.contact_email)}</a>`,
+    SETTINGS.telegram&&`<a href="${esc(SETTINGS.telegram.startsWith('http')?SETTINGS.telegram:'https://t.me/'+SETTINGS.telegram.replace('@',''))}" target="_blank" rel="noopener">Telegram</a>`
+  ].filter(Boolean).join('');
+  applyI18n();
+  api.onAuth(u=>{ USER=u; applyI18n(); });
+})();
+</script>
+</body>
+</html>

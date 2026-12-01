@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AMORALIC SMART BOT — Quản trị</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#fbf8f2;--bg2:#ffffff;--card:#ffffff;--line:#ece4d3;--line2:#ddd1b8;--tx:#1f1b14;--mut:#6b6355;--mut2:#9a907f;--gold:#d4a440;--gold2:#94690f;--goldbg:rgba(212,164,64,.12);--goldh:#c2902a;--up:#16895c;--dn:#c8402f;--warn:#a96a10;--sh:0 1px 2px rgba(60,45,15,.05),0 8px 24px -14px rgba(60,45,15,.14);--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:var(--tx)}
+a{color:var(--gold2)}
+.mono{font-family:var(--mono)}
+.demo-bar{background:var(--gold);color:#1a1406;text-align:center;font-size:12.5px;font-weight:600;padding:6px}
+/* login */
+.login{background:linear-gradient(180deg,#fff7e3,var(--bg));min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{box-shadow:var(--sh);width:min(380px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:30px}
+.login h1{font-size:20px;margin-bottom:4px}
+.login p{color:var(--mut);margin-bottom:22px;font-size:13px}
+/* layout */
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.12em;padding:4px 10px 22px}
+.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(140deg,#f3d98f,var(--gold) 55%,#a87b22);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;letter-spacing:0}
+.nav button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;border-radius:9px;color:var(--mut);margin-bottom:2px;text-align:left}
+.nav button:hover{color:var(--tx);background:var(--card)}
+.nav button.on{color:var(--tx);background:var(--card);box-shadow:inset 2px 0 0 var(--gold)}
+.cnt{font-family:var(--mono);font-size:11px;background:var(--gold);color:#16110a;border-radius:10px;padding:1px 7px;font-weight:600}
+.me{margin-top:auto;font-size:12px;color:var(--mut);padding:10px;border-top:1px solid var(--line)}
+main{padding:28px 32px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.top h2{font-size:22px;letter-spacing:-.01em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;font-weight:600;font-size:13px;white-space:nowrap;transition:all .15s}
+.btn-gold{background:var(--gold);color:#1f1606}.btn-gold:hover{background:var(--goldh)}
+.btn-line{border:1px solid var(--line2)}.btn-line:hover{border-color:var(--gold);color:var(--gold2)}
+.btn-red{border:1px solid rgba(229,103,93,.4);color:var(--dn)}.btn-red:hover{background:rgba(229,103,93,.1)}
+.btn-sm{padding:5px 9px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.inp{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px 11px;outline:none}
+.inp:focus{border-color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi b{display:block;font-family:var(--mono);font-size:24px;font-weight:500;margin-top:4px}
+.card{background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--mut2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fdf9ef}
+.sub{color:var(--mut);font-size:12px}
+.st{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;font-family:var(--mono);white-space:nowrap}
+.ok{background:rgba(63,191,138,.12);color:var(--up)}.bad{background:rgba(229,103,93,.12);color:var(--dn)}.wait{background:rgba(227,163,61,.12);color:var(--warn)}.mutd{background:var(--line);color:var(--mut)}
+.acts{display:flex;gap:5px;flex-wrap:wrap}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.key{font-family:var(--mono);color:var(--gold2);cursor:pointer;white-space:nowrap}
+.key:hover{text-decoration:underline}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(40,30,10,.35);z-index:50;display:none;place-items:center;padding:20px;overflow-y:auto}
+.ov.on{display:grid}
+.modal{box-shadow:0 30px 80px -20px rgba(40,30,10,.35);background:var(--bg2);border:1px solid var(--line2);border-radius:16px;width:min(640px,100%);max-height:calc(100vh - 40px);overflow-y:auto}
+.modal-h{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg2);z-index:1}
+.modal-h h3{font-size:16px}
+.modal-b{padding:20px 22px}
+.modal-f{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--bg2)}
+.x{font-size:20px;color:var(--mut);width:30px;height:30px;border-radius:7px}.x:hover{background:var(--card);color:var(--tx)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.field{display:grid;gap:5px;margin-bottom:13px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:var(--mut)}
+.field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;outline:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field .hint{font-size:11.5px;color:var(--mut2)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px}
+.sep{grid-column:1/-1;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-family:var(--mono);margin:8px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.err{color:var(--dn);font-size:13px;margin-top:6px;min-height:16px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:9px;font-weight:500;opacity:0;transition:all .2s;z-index:99;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.pre{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all;color:var(--tx)}
+.plans-mini{display:grid;gap:6px}
+.plans-mini div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;gap:4px;padding:10px}.logo,.me{display:none}.nav{display:flex;gap:4px}.nav button{white-space:nowrap}main{padding:20px 16px}.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo-bar" hidden>CHẾ ĐỘ DEMO — dữ liệu mẫu trong bộ nhớ, tải lại trang là mất. Điền config.js để kết nối Supabase.</div>
+
+<div id="loginView" class="login" hidden>
+  <form id="loginForm">
+    <img src="assets/logo-full.png" alt="AMORALIC SMART BOT" style="height:96px;width:auto;display:block;margin:0 auto 18px">
+    <h1 style="text-align:center">Quản trị</h1><p style="text-align:center">Đăng nhập bằng tài khoản có quyền admin.</p>
+    <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+    <div class="field"><label>Mật khẩu</label><input name="password" type="password" required autocomplete="current-password"></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn btn-gold" style="width:100%;justify-content:center;padding:11px">Đăng nhập</button>
+  </form>
+</div>
+
+<div id="appView" class="app" hidden>
+  <aside>
+    <div class="logo"><img src="assets/logo-mark.png" alt="" style="height:34px;width:auto"><span>AMORALIC<br><small style="color:var(--gold2);font-size:10.5px;letter-spacing:.14em">SMART BOT · ADMIN</small></span></div>
+    <nav class="nav" id="nav">
+      <button data-v="dash">Tổng quan</button>
+      <button data-v="orders">Đơn hàng <span class="cnt" id="cntPending" hidden></span></button>
+      <button data-v="licenses">License</button>
+      <button data-v="bots">Bot & Gói giá</button>
+      <button data-v="customers">Khách hàng</button>
+      <button data-v="checks">Nhật ký kích hoạt</button>
+      <button data-v="settings">Cài đặt</button>
+    </nav>
+    <div class="me"><div id="meEmail"></div><a href="#" id="logout">Đăng xuất</a> · <a href="index.html" target="_blank">Xem web ↗</a></div>
+  </aside>
+  <main id="view"></main>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DATA LAYER ============ */
+const CFG=window.AML_CONFIG||{};
+const DEMO=!CFG.SUPABASE_URL||!window.supabase;
+const sb=DEMO?null:window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const now=()=>new Date().toISOString();
+const D={ /* demo store */
+  settings:[{key:'brand_name',value:'AMORALIC SMART BOT'},{key:'zalo_phone',value:'0900000000'},{key:'bank_name',value:'Vietcombank'},{key:'bank_bin',value:'970436'},{key:'bank_account',value:'0000000000'},{key:'bank_holder',value:'NGUYEN VAN A'},{key:'contact_email',value:''},{key:'telegram',value:''}],
+  profiles:[{id:'u0',email:'admin@demo',full_name:'Admin',role:'admin',zalo:'',created_at:now()},{id:'u1',email:'khach1@gmail.com',full_name:'Trần Minh',zalo:'0912345678',role:'customer',created_at:now()},{id:'u2',email:'khach2@gmail.com',full_name:'Lê Hà',zalo:'0987654321',role:'customer',created_at:now()}],
+  bots:[{id:'b1',trial_days:7,slug:'queen-hedge',name:'Queen Hedge',strategy:'Hedge',symbols:['XAUUSD'],timeframe:'M30',risk_level:2,min_deposit_usd:1000,version:'2.3',last_optimized:'2026-11-15',tagline_vi:'Hedge thích ứng theo xu hướng.',tagline_en:'Adaptive trend hedging.',description_vi:'',description_en:'',features_vi:['Hedge gap theo ATR'],features_en:['ATR-based hedge gap'],stats:{source:'backtest',period:'01/2023 – 10/2026'},report_url:'',file_path:'queen-hedge/2.3/QueenHedge.ex5',is_active:true,sort:1},
+        {id:'b2',trial_days:7,slug:'amoralic-pingpong',name:'Amoralic PingPong',strategy:'Grid',symbols:['XAUUSD'],timeframe:'M5',risk_level:3,min_deposit_usd:500,version:'1.4',last_optimized:'2026-11-20',tagline_vi:'Grid hai chiều phiên Á.',tagline_en:'Two-way Asian session grid.',description_vi:'',description_en:'',features_vi:[],features_en:[],stats:{source:'backtest'},report_url:'',file_path:'',is_active:true,sort:2}],
+  plans:[{id:'p1',bot_id:'b1',kind:'rent',duration_days:30,price_vnd:1500000,price_usd:59,max_accounts:1,is_active:true,sort:1},{id:'p2',bot_id:'b1',kind:'buy',duration_days:null,price_vnd:15000000,price_usd:590,max_accounts:2,is_active:true,sort:2},{id:'p3',bot_id:'b2',kind:'rent',duration_days:30,price_vnd:1200000,price_usd:49,max_accounts:1,is_active:true,sort:1}],
+  orders:[{id:'o1',code:'AM261201K7QZ',user_id:'u1',plan_id:'p1',bot_id:'b1',license_id:null,mt5_account:'51234567',amount_vnd:1500000,status:'pending',customer_note:'',created_at:now()},
+          {id:'o2',code:'AM261130B2XM',user_id:'u2',plan_id:'p2',bot_id:'b1',license_id:'l1',mt5_account:'71230001',amount_vnd:15000000,status:'paid',created_at:new Date(Date.now()-864e5).toISOString(),approved_at:now()}],
+  licenses:[{id:'l1',license_key:'AMRL-7Q3K-M9XP-4HTR',user_id:'u2',bot_id:'b1',order_id:'o2',kind:'buy',max_accounts:2,accounts:['71230001'],expires_at:null,status:'active',note:'',last_check_at:now(),last_check_account:'71230001',created_at:now()},
+            {id:'l2',license_key:'AMRL-C8PD-2WVN-6KJA',user_id:'u1',bot_id:'b2',order_id:null,kind:'trial',max_accounts:1,accounts:[],expires_at:new Date(Date.now()+4*864e5).toISOString(),status:'active',note:'Dùng thử',trial_started_at:now(),trial_account:'',last_check_at:null,created_at:now()}],
+  license_checks:[{id:1,license_id:'l1',account:'71230001',server:'Exness-MT5Real8',version:'2.3',ok:true,reason:null,created_at:now()},{id:2,license_id:null,account:'5550001',server:'ICMarkets-Demo',version:'1.4',ok:false,reason:'invalid_key',created_at:now()}]
+};
+const genKey=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let k='AMRL';for(let i=0;i<12;i++){if(i%4===0)k+='-';k+=c[crypto.getRandomValues(new Uint8Array(1))[0]%32]}return k};
+
+const api={
+  async user(){ if(DEMO) return D._user||null; const {data}=await sb.auth.getSession(); return data.session?.user||null; },
+  async signIn(email,password){ if(DEMO){D._user={id:'u0',email};return;} const {error}=await sb.auth.signInWithPassword({email,password}); if(error) throw error; },
+  async signOut(){ if(DEMO){D._user=null;return;} await sb.auth.signOut(); },
+  async isAdmin(u){ if(DEMO) return true; const {data}=await sb.from('profiles').select('role').eq('id',u.id).single(); return data?.role==='admin'; },
+  async list(table,{select='*',order='created_at',asc=false,eq=null,limit=500}={}){
+    if(DEMO){ let r=[...D[table]]; if(eq) r=r.filter(x=>Object.entries(eq).every(([k,v])=>x[k]===v)); r.sort((a,b)=>(a[order]>b[order]?1:-1)*(asc?1:-1)); return r.slice(0,limit).map(x=>demoJoin(table,x)); }
+    let q=sb.from(table).select(select).order(order,{ascending:asc}).limit(limit); if(eq) for(const [k,v] of Object.entries(eq)) q=q.eq(k,v);
+    const {data,error}=await q; if(error) throw error; return data;
+  },
+  async insert(table,row){ if(DEMO){ const r={id:uid(),created_at:now(),...row}; if(table==='licenses'&&!r.license_key) r.license_key=genKey(); D[table].push(r); return r; }
+    const {data,error}=await sb.from(table).insert(row).select().single(); if(error) throw error; return data; },
+  async update(table,id,patch,key='id'){ if(DEMO){ const r=D[table].find(x=>x[key]===id); Object.assign(r,patch); return r; }
+    const {data,error}=await sb.from(table).update(patch).eq(key,id).select().single(); if(error) throw error; return data; },
+  async upsertSettings(obj){ if(DEMO){ for(const [k,v] of Object.entries(obj)){const r=D.settings.find(s=>s.key===k); r?r.value=v:D.settings.push({key:k,value:v});} return; }
+    const {error}=await sb.from('settings').upsert(Object.entries(obj).map(([key,value])=>({key,value}))); if(error) throw error; },
+  async remove(table,id){ if(DEMO){ D[table]=D[table].filter(x=>x.id!==id); return; } const {error}=await sb.from(table).delete().eq('id',id); if(error) throw error; },
+  async approve(orderId,note){
+    if(DEMO){ const o=D.orders.find(x=>x.id===orderId), p=D.plans.find(x=>x.id===o.plan_id); let l;
+      if(o.license_id){ l=D.licenses.find(x=>x.id===o.license_id); if(!p.duration_days){l.expires_at=null;l.kind='buy';} else if(l.expires_at){ l.expires_at=new Date(Math.max(new Date(l.expires_at),Date.now())+p.duration_days*864e5).toISOString(); } l.status='active'; }
+      else { l={id:uid(),license_key:genKey(),user_id:o.user_id,bot_id:o.bot_id,order_id:o.id,kind:p.kind,max_accounts:p.max_accounts,accounts:o.mt5_account?[o.mt5_account]:[],expires_at:p.duration_days?new Date(Date.now()+p.duration_days*864e5).toISOString():null,status:'active',created_at:now()}; D.licenses.push(l); }
+      Object.assign(o,{status:'paid',approved_at:now(),license_id:l.id,admin_note:note}); return l; }
+    const {data,error}=await sb.rpc('approve_order',{p_order:orderId,p_admin_note:note||null}); if(error) throw error; return data;
+  },
+  async secret(){ if(DEMO) return 'demo-secret-chi-hien-thi-khi-ket-noi-supabase'; const {data,error}=await sb.rpc('admin_get_license_secret'); if(error) throw error; return data; },
+  async upload(path,file){ if(DEMO) return path; const {error}=await sb.storage.from('bot-files').upload(path,file,{upsert:true,contentType:'application/octet-stream'}); if(error) throw error; return path; }
+};
+function demoJoin(table,x){
+  const prof=id=>D.profiles.find(p=>p.id===id), bot=id=>D.bots.find(b=>b.id===id), plan=id=>D.plans.find(p=>p.id===id);
+  if(table==='orders') return {...x,profiles:prof(x.user_id),bots:bot(x.bot_id),plans:plan(x.plan_id)};
+  if(table==='licenses') return {...x,profiles:prof(x.user_id),bots:bot(x.bot_id)};
+  if(table==='license_checks'){ const l=D.licenses.find(l=>l.id===x.license_id); return {...x,licenses:l?{license_key:l.license_key,bots:bot(l.bot_id),profiles:prof(l.user_id)}:null}; }
+  if(table==='bots') return {...x,plans:D.plans.filter(p=>p.bot_id===x.id)};
+  return {...x};
+}
+
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>Number(n||0).toLocaleString('vi-VN')+'đ';
+const fd=d=>d?new Date(d).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+const fdt=d=>d?new Date(d).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const toLocalInput=d=>{ if(!d) return ''; const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,16); };
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400);}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}toast('Đã sao chép');}
+function planName(p){ if(!p) return '—'; if(p.name_vi) return p.name_vi; if(p.kind==='buy'||!p.duration_days) return 'Mua vĩnh viễn'; const d=p.duration_days; return d%365===0?`Thuê ${d/365} năm`:d%30===0?`Thuê ${d/30} tháng`:`Thuê ${d} ngày`; }
+function licState(l){ if(l.status!=='active') return [l.status==='suspended'?'Tạm khóa':'Thu hồi','bad']; if(l.expires_at&&new Date(l.expires_at)<new Date()) return ['Hết hạn','bad']; if(l.expires_at&&new Date(l.expires_at)-Date.now()<7*864e5) return ['Sắp hết hạn','wait']; return ['Hoạt động','ok']; }
+const kindName={rent:'Thuê',buy:'Mua',trial:'Dùng thử'};
+const reasonName={invalid_key:'Sai key',wrong_bot:'Sai bot',expired:'Hết hạn',suspended:'Tạm khóa',revoked:'Thu hồi',account_limit:'Vượt số TK',no_account:'Không có TK'};
+const who=p=>p?`${esc(p.full_name||p.email)}<div class="sub">${esc(p.email||'')}${p.zalo?' · '+esc(p.zalo):''}</div>`:'<span class="sub">—</span>';
+
+/* ============ MODAL FORM ============ */
+let MODAL_SUBMIT=null;
+function openModal(title,html,{submit=null,submitText='Lưu',danger=false,wide=false}={}){
+  MODAL_SUBMIT=submit;
+  $('#modal').style.width=wide?'min(820px,100%)':'';
+  $('#modal').innerHTML=`<div class="modal-h"><h3>${esc(title)}</h3><button class="x" data-mclose>×</button></div>
+    <form id="mForm"><div class="modal-b">${html}<div class="err" id="mErr"></div></div>
+    ${submit?`<div class="modal-f"><button type="button" class="btn btn-line" data-mclose>Hủy</button><button class="btn ${danger?'btn-red':'btn-gold'}" id="mOk">${esc(submitText)}</button></div>`:''}</form>`;
+  $('#ov').classList.add('on');
+  setTimeout(()=>$('#modal input:not([disabled]),#modal select,#modal textarea')?.focus(),30);
+}
+const closeModal=()=>{$('#ov').classList.remove('on');MODAL_SUBMIT=null;};
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='mForm'||!MODAL_SUBMIT) return; e.preventDefault();
+  const b=$('#mOk'); b.disabled=true; $('#mErr').textContent='';
+  try{ const fd_=new FormData(e.target); const keep=await MODAL_SUBMIT(fd_,e.target); if(keep!==true) closeModal(); }
+  catch(err){ $('#mErr').textContent=err.message||String(err); }
+  if(b) b.disabled=false;
+});
+function F(name,label,{type='text',value='',opts=null,hint='',full=false,attrs=''}={}){
+  let inp;
+  if(type==='textarea') inp=`<textarea name="${name}" rows="3" ${attrs}>${esc(value)}</textarea>`;
+  else if(type==='select') inp=`<select name="${name}" ${attrs}>${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(value)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  else if(type==='checkbox') return `<div class="field ${full?'full':''}"><label class="chk"><input type="checkbox" name="${name}" ${value?'checked':''} style="width:auto"> ${esc(label)}</label></div>`;
+  else inp=`<input name="${name}" type="${type}" value="${esc(value)}" ${attrs}>`;
+  return `<div class="field ${full?'full':''}"><label>${esc(label)}</label>${inp}${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+}
+
+/* ============ VIEWS ============ */
+let VIEW='dash', CACHE={};
+const V={};
+
+V.dash=async()=>{
+  const [O,L,C]=await Promise.all([api.list('orders',{select:'*, profiles(email,full_name,zalo), bots(name), plans(*)'}),api.list('licenses',{select:'*, profiles(email,full_name), bots(name)'}),api.list('license_checks',{select:'*, licenses(license_key, bots(name))',limit:8})]);
+  const m0=new Date(); m0.setDate(1); m0.setHours(0,0,0,0);
+  const rev=O.filter(o=>o.status==='paid'&&new Date(o.approved_at||o.created_at)>=m0).reduce((s,o)=>s+Number(o.amount_vnd),0);
+  const active=L.filter(l=>licState(l)[1]!=='bad'); const trials=active.filter(l=>l.kind==='trial').length;
+  const soon=L.filter(l=>licState(l)[0]==='Sắp hết hạn');
+  const pend=O.filter(o=>o.status==='pending');
+  return `<div class="top"><h2>Tổng quan</h2></div>
+  <div class="kpis">
+    <div class="kpi"><small>Đơn chờ duyệt</small><b style="color:var(--warn)">${pend.length}</b></div>
+    <div class="kpi"><small>License đang hoạt động</small><b>${active.length}</b><small>trong đó ${trials} dùng thử</small></div>
+    <div class="kpi"><small>Hết hạn trong 7 ngày</small><b>${soon.length}</b></div>
+    <div class="kpi"><small>Doanh thu tháng này</small><b style="color:var(--gold2)">${vnd(rev)}</b></div>
+  </div>
+  ${pend.length?`<div class="card"><div class="card-h">Đơn chờ duyệt<button class="btn btn-line btn-sm" data-go="orders">Xem tất cả</button></div><div class="tw">${ordersTable(pend.slice(0,5))}</div></div>`:''}
+  ${soon.length?`<div class="card"><div class="card-h">Sắp hết hạn — nhắc khách gia hạn</div><div class="tw"><table><tbody>${soon.map(l=>`<tr><td><span class="key" data-copy="${esc(l.license_key)}">${esc(l.license_key)}</span></td><td>${esc(l.bots?.name)}</td><td>${who(l.profiles)}</td><td>${fdt(l.expires_at)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  <div class="card"><div class="card-h">Kích hoạt gần đây<button class="btn btn-line btn-sm" data-go="checks">Nhật ký</button></div><div class="tw">${checksTable(C)}</div></div>`;
+};
+
+function ordersTable(O){
+  if(!O.length) return '<div class="empty">Không có đơn.</div>';
+  return `<table><thead><tr><th>Mã đơn</th><th>Khách</th><th>Bot / Gói</th><th>TK MT5</th><th>Số tiền</th><th>Ngày</th><th>Trạng thái</th><th></th></tr></thead><tbody>${O.map(o=>`
+  <tr><td class="mono">${esc(o.code)}${o.license_id&&o.status==='pending'?'<div class="sub">Gia hạn</div>':''}</td><td>${who(o.profiles)}</td>
+  <td>${esc(o.bots?.name)}<div class="sub">${esc(planName(o.plans))}</div></td><td class="mono">${esc(o.mt5_account||'—')}</td>
+  <td class="mono">${vnd(o.amount_vnd)}</td><td>${fdt(o.created_at)}${o.customer_note?`<div class="sub" title="${esc(o.customer_note)}">📝 ${esc(o.customer_note.slice(0,30))}</div>`:''}</td>
+  <td><span class="st ${o.status==='paid'?'ok':o.status==='pending'?'wait':'mutd'}">${{pending:'Chờ duyệt',paid:'Đã duyệt',cancelled:'Đã hủy'}[o.status]}</span></td>
+  <td><div class="acts">${o.status==='pending'?`<button class="btn btn-gold btn-sm" data-approve="${o.id}">Duyệt</button><button class="btn btn-line btn-sm" data-cancel="${o.id}">Hủy</button>`:''}</div></td></tr>`).join('')}</tbody></table>`;
+}
+V.orders=async()=>{
+  const st=CACHE.ordFilter||'pending';
+  const O=await api.list('orders',{select:'*, profiles(email,full_name,zalo), bots(name), plans(*)',eq:st==='all'?null:{status:st}});
+  CACHE.orders=O;
+  return `<div class="top"><h2>Đơn hàng</h2><div class="tools"><select class="inp" id="ordFilter">${[['pending','Chờ duyệt'],['paid','Đã duyệt'],['cancelled','Đã hủy'],['all','Tất cả']].map(([v,l])=>`<option value="${v}" ${v===st?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="card"><div class="tw">${ordersTable(O)}</div></div>`;
+};
+
+V.licenses=async()=>{
+  const L=await api.list('licenses',{select:'*, profiles(email,full_name,zalo), bots(name,slug)'});
+  CACHE.licenses=L; const q=(CACHE.licQ||'').toLowerCase();
+  const kf=CACHE.licKind||'all';
+  const rows=L.filter(l=>kf==='all'||l.kind===kf).filter(l=>!q||[l.license_key,l.profiles?.email,l.profiles?.full_name,l.profiles?.zalo,l.bots?.name,(l.accounts||[]).join(' '),l.note].join(' ').toLowerCase().includes(q));
+  return `<div class="top"><h2>License</h2><div class="tools"><select class="inp" id="licKind">${[['all','Tất cả loại'],['trial','Dùng thử'],['rent','Thuê'],['buy','Mua']].map(([v,l])=>`<option value="${v}" ${v===kf?'selected':''}>${l}</option>`).join('')}</select><input class="inp" id="licQ" placeholder="Tìm key, email, Zalo, số TK…" value="${esc(CACHE.licQ||'')}" style="width:260px"><button class="btn btn-gold" data-newlic>+ Tạo key</button></div></div>
+  <div class="card"><div class="tw">${rows.length?`<table><thead><tr><th>Key</th><th>Khách</th><th>Bot</th><th>Loại</th><th>Tài khoản MT5</th><th>Hết hạn</th><th>Lần chạy cuối</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows.map(l=>{const [s,c]=licState(l);return `
+  <tr><td><span class="key" data-copy="${esc(l.license_key)}" title="Bấm để sao chép">${esc(l.license_key)}</span>${l.note?`<div class="sub">${esc(l.note)}</div>`:''}</td>
+  <td>${who(l.profiles)}</td><td>${esc(l.bots?.name)}</td><td>${kindName[l.kind]}</td>
+  <td class="mono">${esc((l.accounts||[]).join(', ')||'—')}<div class="sub">${(l.accounts||[]).length}/${l.max_accounts}</div></td>
+  <td>${l.expires_at?fdt(l.expires_at):'Vĩnh viễn'}</td><td>${fdt(l.last_check_at)}${l.last_check_account?`<div class="sub mono">${esc(l.last_check_account)}</div>`:''}</td>
+  <td><span class="st ${c}">${s}</span></td>
+  <td><div class="acts"><button class="btn btn-line btn-sm" data-extend="${l.id}">Gia hạn</button><button class="btn btn-line btn-sm" data-editlic="${l.id}">Sửa</button>
+  ${l.status==='active'?`<button class="btn btn-red btn-sm" data-lock="${l.id}">Khóa</button>`:`<button class="btn btn-line btn-sm" data-unlock="${l.id}">Mở</button>`}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Chưa có license.</div>'}</div></div>`;
+};
+
+V.bots=async()=>{
+  const B=await api.list('bots',{select:'*, plans(*)',order:'sort',asc:true});
+  CACHE.bots=B;
+  return `<div class="top"><h2>Bot & Gói giá</h2><div class="tools"><button class="btn btn-gold" data-editbot="">+ Thêm bot</button></div></div>
+  ${B.length?B.map(b=>`<div class="card"><div class="card-h"><div>${esc(b.name)} <span class="sub mono">· ${esc(b.slug)} · v${esc(b.version||'—')}</span> ${b.is_active?'<span class="st ok">Đang bán</span>':'<span class="st mutd">Ẩn</span>'}</div>
+    <div class="acts"><button class="btn btn-line btn-sm" data-upload="${b.id}">Tải file .ex5</button><button class="btn btn-line btn-sm" data-editbot="${b.id}">Sửa bot</button><button class="btn btn-gold btn-sm" data-editplan="" data-bot="${b.id}">+ Gói</button></div></div>
+    <div style="padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div class="sub">${esc(b.strategy||'')} · ${esc((b.symbols||[]).join(', '))} · ${esc(b.timeframe||'')} · Tối ưu ${fd(b.last_optimized)} · Dùng thử: ${b.trial_days>0?b.trial_days+' ngày':'tắt'}<br>File: <span class="mono">${esc(b.file_path||'chưa có')}</span><br>${esc(b.tagline_vi||'')}</div>
+      <div class="plans-mini">${(b.plans||[]).sort((a,c)=>a.sort-c.sort).map(p=>`<div><span>${esc(planName(p))} <span class="sub">· ${p.max_accounts} TK${p.is_active?'':' · ẩn'}</span></span><span class="mono">${vnd(p.price_vnd)}${p.price_usd?` <span class="sub">/ $${p.price_usd}</span>`:''} <button class="btn btn-line btn-sm" data-editplan="${p.id}" data-bot="${b.id}">Sửa</button></span></div>`).join('')||'<span class="sub">Chưa có gói giá</span>'}</div>
+    </div></div>`).join(''):'<div class="card"><div class="empty">Chưa có bot. Bấm “+ Thêm bot”.</div></div>'}`;
+};
+
+V.customers=async()=>{
+  const [P,L,O]=await Promise.all([api.list('profiles'),api.list('licenses',{select:'id,user_id,status,expires_at'}),api.list('orders',{select:'id,user_id,status,amount_vnd'})]);
+  CACHE.profiles=P; const q=(CACHE.cusQ||'').toLowerCase();
+  const rows=P.filter(p=>!q||[p.email,p.full_name,p.zalo,p.phone,p.note].join(' ').toLowerCase().includes(q));
+  return `<div class="top"><h2>Khách hàng</h2><div class="tools"><input class="inp" id="cusQ" placeholder="Tìm tên, email, Zalo…" value="${esc(CACHE.cusQ||'')}" style="width:240px"></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Khách</th><th>Zalo</th><th>License hoạt động</th><th>Đã chi</th><th>Ngày tạo</th><th>Ghi chú</th><th></th></tr></thead><tbody>${rows.map(p=>{
+    const lic=L.filter(l=>l.user_id===p.id&&licState(l)[1]!=='bad').length; const spent=O.filter(o=>o.user_id===p.id&&o.status==='paid').reduce((s,o)=>s+Number(o.amount_vnd),0);
+    return `<tr><td>${esc(p.full_name||'—')}${p.role==='admin'?' <span class="st wait">admin</span>':''}<div class="sub">${esc(p.email)}</div></td><td class="mono">${p.zalo?`<a href="https://zalo.me/${esc(p.zalo)}" target="_blank">${esc(p.zalo)}</a>`:'—'}</td><td>${lic}</td><td class="mono">${vnd(spent)}</td><td>${fd(p.created_at)}</td><td class="sub">${esc(p.note||'')}</td><td><button class="btn btn-line btn-sm" data-editcus="${p.id}">Sửa</button></td></tr>`}).join('')}</tbody></table></div></div>`;
+};
+
+function checksTable(C){
+  if(!C.length) return '<div class="empty">Chưa có lượt kích hoạt.</div>';
+  return `<table><thead><tr><th>Thời gian</th><th>Key</th><th>Bot</th><th>TK MT5</th><th>Server</th><th>Phiên bản</th><th>Kết quả</th></tr></thead><tbody>${C.map(c=>`<tr><td>${fdt(c.created_at)}</td><td class="mono">${esc(c.licenses?.license_key||'—')}</td><td>${esc(c.licenses?.bots?.name||'—')}</td><td class="mono">${esc(c.account||'')}</td><td class="sub">${esc(c.server||'')}</td><td class="mono">${esc(c.version||'')}</td><td><span class="st ${c.ok?'ok':'bad'}">${c.ok?'OK':esc(reasonName[c.reason]||c.reason)}</span></td></tr>`).join('')}</tbody></table>`;
+}
+V.checks=async()=>{ const C=await api.list('license_checks',{select:'*, licenses(license_key, bots(name))',limit:300});
+  return `<div class="top"><h2>Nhật ký kích hoạt</h2><span class="sub">300 lượt gần nhất · mỗi lần EA kiểm tra license</span></div><div class="card"><div class="tw">${checksTable(C)}</div></div>`; };
+
+V.settings=async()=>{
+  const S=Object.fromEntries((await api.list('settings',{order:'key',asc:true})).map(r=>[r.key,r.value]));
+  return `<div class="top"><h2>Cài đặt</h2></div>
+  <div class="card"><div class="card-h">Thông tin hiển thị trên web</div><form id="setForm" style="padding:18px"><div class="grid2">
+    ${F('brand_name','Tên thương hiệu',{value:S.brand_name})}${F('zalo_phone','Số Zalo nhận xác nhận',{value:S.zalo_phone})}
+    ${F('bank_name','Ngân hàng',{value:S.bank_name})}${F('bank_bin','Mã BIN (cho VietQR)',{value:S.bank_bin,hint:'VCB 970436 · TCB 970407 · MB 970422 · ACB 970416 · VPB 970432 · TPB 970423'})}
+    ${F('bank_account','Số tài khoản',{value:S.bank_account})}${F('bank_holder','Chủ tài khoản (không dấu)',{value:S.bank_holder})}
+    ${F('contact_email','Email liên hệ',{value:S.contact_email})}${F('telegram','Telegram',{value:S.telegram})}
+  </div><button class="btn btn-gold">Lưu cài đặt</button></form></div>
+  <div class="card"><div class="card-h">Cấu hình cho EA (MQL5)<button class="btn btn-line btn-sm" id="showSecret">Hiện secret</button></div>
+    <div style="padding:18px"><p class="sub" style="margin-bottom:10px">Dán 3 dòng này lên đầu file EA, trước <span class="mono">#include "AmoralicLicense.mqh"</span>. Không chia sẻ secret ra ngoài.</p>
+    <div class="pre" id="eaCfg">#define AML_API_URL   "${esc(CFG.SUPABASE_URL||'https://YOUR-PROJECT.supabase.co')}"
+#define AML_ANON_KEY  "${esc(CFG.SUPABASE_ANON_KEY||'YOUR_SUPABASE_ANON_KEY')}"
+#define AML_SECRET    "••••••••••••••••"</div></div></div>`;
+};
+
+/* ============ ACTIONS ============ */
+async function render(v=VIEW){
+  VIEW=v; $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#view').innerHTML='<div class="sub">Đang tải…</div>';
+  try{ $('#view').innerHTML=await V[v](); }catch(err){ $('#view').innerHTML=`<div class="card"><div class="empty" style="color:var(--dn)">${esc(err.message)}</div></div>`; }
+  refreshCount();
+}
+async function refreshCount(){ try{ const n=(await api.list('orders',{select:'id',eq:{status:'pending'}})).length; const c=$('#cntPending'); c.hidden=!n; c.textContent=n; }catch(_){} }
+
+function licMessage(l,bot){
+  const exp=l.expires_at?fdt(l.expires_at):'Vĩnh viễn';
+  return `✅ Đơn của bạn đã được duyệt!\n\nBot: ${bot}\nLicense Key: ${l.license_key}\nHạn dùng: ${exp}\nSố tài khoản MT5: ${l.max_accounts}\n\nTải bot tại trang Tài khoản > License trên website, sau đó dán key vào ô License Key khi gắn bot lên chart. Nhớ thêm ${CFG.SUPABASE_URL||'(URL máy chủ)'} vào Tools > Options > Expert Advisors > Allow WebRequest.`;
+}
+
+async function approveOrder(id){
+  const o=(CACHE.orders||[]).find(x=>x.id===id)||(await api.list('orders',{select:'*, profiles(email,full_name,zalo), bots(name), plans(*)'})).find(x=>x.id===id);
+  openModal('Duyệt đơn '+o.code,`
+    <div class="pre" style="margin-bottom:14px">Khách: ${esc(o.profiles?.full_name||'')} — ${esc(o.profiles?.email||'')}${o.profiles?.zalo?' — Zalo '+esc(o.profiles.zalo):''}
+Bot:   ${esc(o.bots?.name)} — ${esc(planName(o.plans))}
+Tiền:  ${vnd(o.amount_vnd)}   Nội dung CK: ${esc(o.code)}
+${o.license_id?'Loại:  GIA HẠN license hiện có':'TK MT5: '+esc(o.mt5_account||'(tự gắn khi chạy lần đầu)')}</div>
+    <p class="sub" style="margin-bottom:12px">Chỉ duyệt khi đã thấy tiền về tài khoản với đúng nội dung chuyển khoản.</p>
+    ${F('note','Ghi chú nội bộ',{type:'textarea'})}`,{submitText:'Đã nhận tiền — Duyệt',submit:async fd_=>{
+      const l=await api.approve(id,fd_.get('note'));
+      const msg=licMessage(l,o.bots?.name||'');
+      openModal('Đã cấp license',`<p style="margin-bottom:10px">Gửi tin nhắn này cho khách qua Zalo${o.profiles?.zalo?` <a href="https://zalo.me/${esc(o.profiles.zalo)}" target="_blank">(${esc(o.profiles.zalo)})</a>`:''}:</p><div class="pre">${esc(msg)}</div><div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn btn-gold" data-copy="${esc(msg)}">Sao chép tin nhắn</button><button type="button" class="btn btn-line" data-copy="${esc(l.license_key)}">Chỉ sao chép key</button></div>`);
+      render(); return true;
+    }});
+}
+
+function licForm(l={}){
+  const bots=CACHE.botsAll||[], profs=CACHE.profsAll||[];
+  return `<div class="grid2">
+    ${F('bot_id','Bot',{type:'select',value:l.bot_id||'',opts:bots.map(b=>[b.id,b.name])})}
+    ${F('user_id','Khách hàng',{type:'select',value:l.user_id||'',opts:[['','— Chưa gán khách —'],...profs.map(p=>[p.id,(p.full_name?p.full_name+' · ':'')+p.email])]})}
+    ${F('kind','Loại',{type:'select',value:l.kind||'trial',opts:[['trial','Dùng thử'],['rent','Thuê'],['buy','Mua vĩnh viễn']]})}
+    ${F('max_accounts','Số tài khoản MT5 tối đa',{type:'number',value:l.max_accounts||1,attrs:'min="1"'})}
+    ${F('expires_at','Hết hạn (bỏ trống = vĩnh viễn)',{type:'datetime-local',value:l.id?toLocalInput(l.expires_at):toLocalInput(new Date(Date.now()+7*864e5))})}
+    ${F('accounts','Tài khoản MT5 đã gắn',{value:(l.accounts||[]).join(', '),hint:'Cách nhau bởi dấu phẩy. Xóa trống để khách gắn lại (reset).'})}
+    ${F('note','Ghi chú',{value:l.note||'',full:true})}
+    ${l.id?F('status','Trạng thái',{type:'select',value:l.status,opts:[['active','Hoạt động'],['suspended','Tạm khóa'],['revoked','Thu hồi']]}):''}
+  </div>`;
+}
+function licPayload(fd_){
+  const exp=fd_.get('expires_at');
+  const p={bot_id:fd_.get('bot_id'),user_id:fd_.get('user_id')||null,kind:fd_.get('kind'),max_accounts:Math.max(1,parseInt(fd_.get('max_accounts'))||1),
+    expires_at:exp?new Date(exp).toISOString():null,accounts:(fd_.get('accounts')||'').split(/[,\s]+/).map(s=>s.replace(/\D/g,'')).filter(Boolean),note:fd_.get('note')||null};
+  if(fd_.get('status')) p.status=fd_.get('status');
+  if(p.accounts.length>p.max_accounts) throw new Error('Số tài khoản đã gắn vượt quá giới hạn.');
+  return p;
+}
+async function loadRefs(){ [CACHE.botsAll,CACHE.profsAll]=await Promise.all([api.list('bots',{select:'id,name,slug',order:'sort',asc:true}),api.list('profiles',{select:'id,email,full_name'})]); }
+
+async function botForm(id){
+  const b=id?CACHE.bots.find(x=>x.id===id):{is_active:true,risk_level:2,stats:{source:'backtest'},sort:(CACHE.bots?.length||0)+1};
+  const s=b.stats||{};
+  openModal(id?'Sửa bot '+b.name:'Thêm bot',`<div class="grid2">
+    ${F('name','Tên bot',{value:b.name||'',attrs:'required'})}
+    ${F('slug','Mã bot (slug)',{value:b.slug||'',attrs:'required pattern="[a-z0-9\\-]+"',hint:'Chữ thường, số, gạch ngang. Phải trùng BOT_SLUG trong EA.'})}
+    ${F('strategy','Chiến lược',{value:b.strategy||'',hint:'Grid / Hedge / Breakout / Scalping…'})}
+    ${F('symbols','Cặp tiền',{value:(b.symbols||[]).join(', '),hint:'Cách nhau dấu phẩy'})}
+    ${F('timeframe','Khung thời gian',{value:b.timeframe||''})}
+    ${F('risk_level','Mức rủi ro',{type:'select',value:b.risk_level,opts:[[1,'Thấp'],[2,'Trung bình'],[3,'Cao']]})}
+    ${F('min_deposit_usd','Vốn tối thiểu (USD)',{type:'number',value:b.min_deposit_usd??'',attrs:'step="any"'})}
+    ${F('version','Phiên bản',{value:b.version||''})}
+    ${F('last_optimized','Ngày tối ưu gần nhất',{type:'date',value:b.last_optimized||''})}
+    ${F('sort','Thứ tự hiển thị',{type:'number',value:b.sort??0})}
+    ${F('trial_days','Số ngày dùng thử miễn phí',{type:'number',value:b.trial_days??7,attrs:'min="0"',hint:'0 = tắt dùng thử. Mỗi khách & mỗi TK MT5 chỉ thử 1 lần / bot.'})}
+    <div class="sep">Mô tả</div>
+    ${F('tagline_vi','Mô tả ngắn (VI)',{value:b.tagline_vi||'',full:true})}
+    ${F('tagline_en','Mô tả ngắn (EN)',{value:b.tagline_en||'',full:true})}
+    ${F('description_vi','Mô tả chi tiết (VI)',{type:'textarea',value:b.description_vi||'',full:true})}
+    ${F('description_en','Mô tả chi tiết (EN)',{type:'textarea',value:b.description_en||'',full:true})}
+    ${F('features_vi','Điểm nổi bật (VI) — mỗi dòng 1 ý',{type:'textarea',value:(b.features_vi||[]).join('\n')})}
+    ${F('features_en','Điểm nổi bật (EN) — mỗi dòng 1 ý',{type:'textarea',value:(b.features_en||[]).join('\n')})}
+    <div class="sep">Số liệu hiệu suất</div>
+    ${F('s_source','Nguồn số liệu',{type:'select',value:s.source||'backtest',opts:[['backtest','Backtest'],['live','Tài khoản thật']]})}
+    ${F('s_period','Giai đoạn',{value:s.period||'',hint:'vd 01/2023 – 10/2026'})}
+    ${F('s_net','Lợi nhuận (%)',{type:'number',value:s.net_profit_pct??'',attrs:'step="any"'})}
+    ${F('s_dd','Max drawdown (%)',{type:'number',value:s.max_dd_pct??'',attrs:'step="any"'})}
+    ${F('s_pf','Profit factor',{type:'number',value:s.profit_factor??'',attrs:'step="any"'})}
+    ${F('s_wr','Win rate (%)',{type:'number',value:s.win_rate??'',attrs:'step="any"'})}
+    ${F('s_trades','Số lệnh',{type:'number',value:s.trades??''})}
+    ${F('report_url','Link báo cáo (MT5 / Myfxbook)',{value:b.report_url||''})}
+    ${F('is_active','Hiển thị và mở bán trên web',{type:'checkbox',value:b.is_active,full:true})}
+  </div>`,{wide:true,submit:async fd_=>{
+    const n=k=>{const v=fd_.get(k);return v===''||v===null?null:Number(v)};
+    const lines=k=>(fd_.get(k)||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const row={name:fd_.get('name').trim(),slug:fd_.get('slug').trim(),strategy:fd_.get('strategy')||null,symbols:(fd_.get('symbols')||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean),
+      timeframe:fd_.get('timeframe')||null,risk_level:Number(fd_.get('risk_level')),min_deposit_usd:n('min_deposit_usd'),version:fd_.get('version')||null,last_optimized:fd_.get('last_optimized')||null,sort:n('sort')||0,trial_days:Math.max(0,parseInt(fd_.get('trial_days'))||0),
+      tagline_vi:fd_.get('tagline_vi'),tagline_en:fd_.get('tagline_en'),description_vi:fd_.get('description_vi'),description_en:fd_.get('description_en'),features_vi:lines('features_vi'),features_en:lines('features_en'),
+      stats:{source:fd_.get('s_source'),period:fd_.get('s_period'),net_profit_pct:n('s_net'),max_dd_pct:n('s_dd'),profit_factor:n('s_pf'),win_rate:n('s_wr'),trades:n('s_trades')},
+      report_url:fd_.get('report_url')||null,is_active:!!fd_.get('is_active'),updated_at:now()};
+    id?await api.update('bots',id,row):await api.insert('bots',row); toast('Đã lưu bot'); render();
+  }});
+}
+function planForm(id,botId){
+  const b=CACHE.bots.find(x=>x.id===botId); const p=id?b.plans.find(x=>x.id===id):{kind:'rent',duration_days:30,max_accounts:1,is_active:true,sort:(b.plans?.length||0)+1};
+  openModal((id?'Sửa gói':'Thêm gói')+' — '+b.name,`<div class="grid2">
+    ${F('kind','Hình thức',{type:'select',value:p.kind,opts:[['rent','Thuê'],['buy','Mua vĩnh viễn']]})}
+    ${F('duration_days','Số ngày (thuê)',{type:'number',value:p.duration_days??'',hint:'30 = 1 tháng · 90 = 3 tháng · 365 = 1 năm. Bỏ trống với gói mua.'})}
+    ${F('price_vnd','Giá (VNĐ)',{type:'number',value:p.price_vnd??'',attrs:'required min="0"'})}
+    ${F('price_usd','Giá (USD, hiển thị bản EN)',{type:'number',value:p.price_usd??'',attrs:'step="any"'})}
+    ${F('max_accounts','Số tài khoản MT5',{type:'number',value:p.max_accounts,attrs:'min="1"'})}
+    ${F('sort','Thứ tự',{type:'number',value:p.sort??0})}
+    ${F('name_vi','Tên gói (VI, tùy chọn)',{value:p.name_vi||'',hint:'Bỏ trống để tự đặt theo số ngày'})}
+    ${F('name_en','Tên gói (EN, tùy chọn)',{value:p.name_en||''})}
+    ${F('is_active','Đang mở bán',{type:'checkbox',value:p.is_active,full:true})}
+  </div>`,{submit:async fd_=>{
+    const kind=fd_.get('kind'); const days=fd_.get('duration_days');
+    if(kind==='rent'&&!days) throw new Error('Gói thuê cần số ngày.');
+    const row={bot_id:botId,kind,duration_days:kind==='buy'?null:parseInt(days),price_vnd:parseInt(fd_.get('price_vnd')),price_usd:fd_.get('price_usd')?Number(fd_.get('price_usd')):null,
+      max_accounts:Math.max(1,parseInt(fd_.get('max_accounts'))||1),sort:parseInt(fd_.get('sort'))||0,name_vi:fd_.get('name_vi')||null,name_en:fd_.get('name_en')||null,is_active:!!fd_.get('is_active')};
+    id?await api.update('plans',id,row):await api.insert('plans',row); toast('Đã lưu gói'); render();
+  }});
+}
+function uploadForm(botId){
+  const b=CACHE.bots.find(x=>x.id===botId);
+  openModal('Tải file bot — '+b.name,`${F('file','File .ex5',{type:'file',attrs:'accept=".ex5" required'})}
+    ${F('version','Phiên bản',{value:b.version||'',hint:'File lưu tại '+esc(b.slug)+'/<phiên bản>/<tên file>. Khách có license còn hạn sẽ tải được bản mới nhất.'})}
+    ${F('last_optimized','Ngày tối ưu',{type:'date',value:new Date().toISOString().slice(0,10)})}`,{submitText:'Tải lên',submit:async fd_=>{
+      const f=fd_.get('file'); if(!f||!f.name) throw new Error('Chọn file');
+      if(!/\.ex5$/i.test(f.name)) throw new Error('Chỉ nhận file .ex5 — không tải mã nguồn .mq5 lên.');
+      const ver=(fd_.get('version')||'1.0').trim(); const path=`${b.slug}/${ver}/${f.name.replace(/[^\w.\-]/g,'_')}`;
+      await api.upload(path,f); await api.update('bots',botId,{file_path:path,version:ver,last_optimized:fd_.get('last_optimized')||b.last_optimized,updated_at:now()});
+      toast('Đã tải lên'); render();
+    }});
+}
+
+/* ============ EVENTS ============ */
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-v],[data-go],[data-mclose],[data-copy],[data-approve],[data-cancel],[data-newlic],[data-extend],[data-editlic],[data-lock],[data-unlock],[data-editbot],[data-editplan],[data-upload],[data-editcus],#logout,#showSecret,#ov');
+  if(!el) return;
+  if(el.id==='ov'){ if(e.target.id==='ov') closeModal(); return; }
+  if(el.dataset.v){ render(el.dataset.v); return; }
+  if(el.dataset.go){ render(el.dataset.go); return; }
+  if(el.dataset.mclose!==undefined){ closeModal(); return; }
+  if(el.dataset.copy!==undefined){ copy(el.dataset.copy); return; }
+  if(el.dataset.approve){ approveOrder(el.dataset.approve); return; }
+  if(el.dataset.cancel){ const id=el.dataset.cancel; openModal('Hủy đơn?','<p>Đơn sẽ chuyển sang trạng thái “Đã hủy”. Không ảnh hưởng license hiện có.</p>'+F('note','Lý do (nội bộ)'),{danger:true,submitText:'Hủy đơn',submit:async fd_=>{await api.update('orders',id,{status:'cancelled',admin_note:fd_.get('note')||null});toast('Đã hủy đơn');render();}}); return; }
+  if(el.dataset.newlic!==undefined){ await loadRefs(); openModal('Tạo license thủ công',licForm()+'<p class="sub">Dùng cho key dùng thử, tặng, hoặc khách thanh toán ngoài hệ thống. Key tự sinh.</p>',{submit:async fd_=>{const l=await api.insert('licenses',licPayload(fd_));render();const bot=CACHE.botsAll.find(b=>b.id===l.bot_id)?.name||'';const msg=licMessage(l,bot);openModal('Đã tạo key',`<div class="pre">${esc(msg)}</div><div style="margin-top:12px;display:flex;gap:8px"><button type="button" class="btn btn-gold" data-copy="${esc(msg)}">Sao chép tin nhắn</button><button type="button" class="btn btn-line" data-copy="${esc(l.license_key)}">Sao chép key</button></div>`);return true;}}); return; }
+  if(el.dataset.editlic){ await loadRefs(); const l=CACHE.licenses.find(x=>x.id===el.dataset.editlic); openModal('Sửa license '+l.license_key,licForm(l),{submit:async fd_=>{await api.update('licenses',l.id,licPayload(fd_));toast('Đã lưu');render();}}); return; }
+  if(el.dataset.extend){ const l=CACHE.licenses.find(x=>x.id===el.dataset.extend);
+    openModal('Gia hạn '+l.license_key,`<p class="sub" style="margin-bottom:12px">Hạn hiện tại: ${l.expires_at?fdt(l.expires_at):'Vĩnh viễn'}. Cộng thêm từ ngày hết hạn (hoặc từ hôm nay nếu đã hết hạn).</p>
+      ${F('days','Cộng thêm',{type:'select',value:30,opts:[[7,'7 ngày'],[30,'30 ngày'],[90,'90 ngày'],[180,'180 ngày'],[365,'365 ngày'],['life','Chuyển thành vĩnh viễn']]})}`,{submitText:'Gia hạn',submit:async fd_=>{
+      const d=fd_.get('days'); const patch={status:'active'};
+      if(d==='life'){patch.expires_at=null;patch.kind='buy';} else { const base=Math.max(l.expires_at?new Date(l.expires_at).getTime():Date.now(),Date.now()); patch.expires_at=new Date(base+Number(d)*864e5).toISOString(); }
+      await api.update('licenses',l.id,patch); toast('Đã gia hạn'); render(); }}); return; }
+  if(el.dataset.lock){ const l=CACHE.licenses.find(x=>x.id===el.dataset.lock); openModal('Khóa license?',`<p>Bot dùng key <b class="mono">${esc(l.license_key)}</b> sẽ ngừng mở lệnh mới ở lần kiểm tra tiếp theo (tối đa 6 giờ).</p>`,{danger:true,submitText:'Khóa',submit:async()=>{await api.update('licenses',l.id,{status:'suspended'});toast('Đã khóa');render();}}); return; }
+  if(el.dataset.unlock){ await api.update('licenses',el.dataset.unlock,{status:'active'}); toast('Đã mở khóa'); render(); return; }
+  if(el.dataset.editbot!==undefined){ botForm(el.dataset.editbot); return; }
+  if(el.dataset.editplan!==undefined){ planForm(el.dataset.editplan,el.dataset.bot); return; }
+  if(el.dataset.upload){ uploadForm(el.dataset.upload); return; }
+  if(el.dataset.editcus){ const p=CACHE.profiles.find(x=>x.id===el.dataset.editcus);
+    openModal('Khách hàng — '+p.email,`<div class="grid2">${F('full_name','Họ tên',{value:p.full_name||''})}${F('zalo','Zalo',{value:p.zalo||''})}${F('phone','Điện thoại',{value:p.phone||''})}${F('role','Quyền',{type:'select',value:p.role,opts:[['customer','Khách hàng'],['admin','Admin']]})}${F('note','Ghi chú nội bộ',{type:'textarea',value:p.note||'',full:true})}</div>`,{submit:async fd_=>{await api.update('profiles',p.id,Object.fromEntries(fd_));toast('Đã lưu');render();}}); return; }
+  if(el.id==='showSecret'){ try{ const s=await api.secret(); $('#eaCfg').textContent=$('#eaCfg').textContent.replace(/"•+"/,`"${s}"`); el.textContent='Sao chép'; el.id=''; el.dataset.copy=$('#eaCfg').textContent; }catch(err){toast(err.message);} return; }
+  if(el.id==='logout'){ e.preventDefault(); await api.signOut(); boot(); return; }
+});
+document.addEventListener('change',e=>{ if(e.target.id==='ordFilter'){ CACHE.ordFilter=e.target.value; render('orders'); } if(e.target.id==='licKind'){ CACHE.licKind=e.target.value; render('licenses'); } });
+let qT; document.addEventListener('input',e=>{
+  if(e.target.id==='licQ'||e.target.id==='cusQ'){ clearTimeout(qT); const id=e.target.id, v=e.target.value; qT=setTimeout(async()=>{ CACHE[id]=v; await render(); const i=$('#'+id); i.focus(); i.setSelectionRange(v.length,v.length); },250); }
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='setForm') return; e.preventDefault();
+  try{ await api.upsertSettings(Object.fromEntries(new FormData(e.target))); toast('Đã lưu cài đặt'); }catch(err){ toast(err.message); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)); $('#loginErr').textContent='';
+  try{ await api.signIn(f.email.trim(),f.password); await boot(); }catch(err){ $('#loginErr').textContent=err.message; }
+});
+
+/* ============ BOOT ============ */
+async function boot(){
+  if(DEMO){ $('#demoBar').hidden=false; D._user=D._user||{id:'u0',email:'admin@demo'}; }
+  const u=await api.user();
+  if(!u){ $('#loginView').hidden=false; $('#appView').hidden=true; return; }
+  if(!(await api.isAdmin(u))){ $('#loginView').hidden=false; $('#appView').hidden=true; $('#loginErr').textContent='Tài khoản này không có quyền admin.'; await api.signOut(); return; }
+  $('#loginView').hidden=true; $('#appView').hidden=false; $('#meEmail').textContent=u.email;
+  render(VIEW);
+}
+boot();
+</script>
+</body>
+</html>
