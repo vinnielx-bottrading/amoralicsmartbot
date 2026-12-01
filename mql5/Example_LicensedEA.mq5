@@ -5,8 +5,8 @@
 #property version "1.00"
 
 // 1) Khai báo thông tin máy chủ (lấy ở Admin > Cài đặt)
-#define AML_API_URL   "https://YOUR-PROJECT.supabase.co"
-#define AML_ANON_KEY  "YOUR_SUPABASE_ANON_KEY"
+#define AML_API_URL   "https://okhvwdzhxyskmxckdqam.supabase.co"
+#define AML_ANON_KEY  "sb_publishable_6iCApdhAtJVnKonvUVJbUA_OpyW5lMB"
 #define AML_SECRET    "YOUR_LICENSE_HMAC_SECRET"
 #include "AmoralicLicense.mqh"
 

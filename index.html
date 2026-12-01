@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/qrcode.js"></script>
 <style>
 :root{
   --bg:#fbf8f2; --bg2:#ffffff; --card:#ffffff; --line:#ece4d3; --line2:#ddd1b8;
@@ -229,6 +230,14 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:42px 0;col
 table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 table.t th{text-align:left;font-weight:500;color:var(--mut2);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--line)}
 table.t td{padding:11px 10px;border-bottom:1px solid var(--line)}
+.zfab{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:9px;background:#0068ff;color:#fff;font-weight:600;font-size:14px;padding:12px 18px 12px 14px;border-radius:40px;box-shadow:0 10px 30px -8px rgba(0,104,255,.55)}
+.zfab:hover{background:#0057d6}
+.zfab i{width:26px;height:26px;border-radius:50%;background:#fff;color:#0068ff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.zqr{width:200px;height:200px;margin:4px auto 14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.zqr svg{width:100%;height:100%;display:block}
+.fz{display:flex;gap:14px;align-items:center}
+.fz .zqr{width:92px;height:92px;margin:0;padding:6px;border-radius:10px}
+.fz b{display:block;color:var(--tx);font-size:14px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:10px;font-size:14px;font-weight:500;opacity:0;transition:all .25s;z-index:200;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .guide{counter-reset:g;display:grid;gap:10px;font-size:13.5px;color:#3f392f}
@@ -267,7 +276,7 @@ code{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px so
     </nav>
     <div class="nav-r">
       <div class="lang"><button data-lang="vi">VI</button><button data-lang="en">EN</button></div>
-      <a class="btn btn-line btn-sm" id="zaloTop" target="_blank" rel="noopener" data-i18n="contact"></a>
+      <button class="btn btn-line btn-sm" id="zaloTop" data-zalo data-i18n="contact"></button>
       <button class="btn btn-gold btn-sm" id="acctBtn" data-i18n="login"></button>
     </div>
   </div>
@@ -416,6 +425,16 @@ code{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px so
   </div>
 </div>
 
+<div class="modal" id="mZalo">
+  <div class="modal-h"><h3 data-i18n="z_h"></h3><button class="x" data-close>×</button></div>
+  <div class="modal-b" style="text-align:center">
+    <div class="zqr" id="zQR"></div>
+    <p class="hint" style="font-size:13px;margin-bottom:16px" id="zNote"></p>
+    <a class="btn btn-gold" style="width:100%" id="zOpen" target="_blank" rel="noopener" data-i18n="z_open"></a>
+  </div>
+</div>
+<button class="zfab" id="zFab" data-zalo hidden><i>Z</i><span data-i18n="z_fab"></span></button>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -438,6 +457,7 @@ vi:{
   p3:"License minh bạch",p3s:"Mỗi key gắn với tài khoản MT5 của bạn. Xem hạn dùng, tải bot, gia hạn ngay trong trang tài khoản.",
   trial_badge:"Dùng thử {n} ngày miễn phí",trial_t:"Dùng thử miễn phí {n} ngày",trial_s:"Đầy đủ tính năng · 1 tài khoản MT5 · mỗi khách 1 lần",trial_btn:"Dùng thử ngay",trial_h:"Kích hoạt dùng thử",trial_acc:"Số tài khoản MT5 sẽ chạy thử",trial_acc_h:"Key gắn cố định với tài khoản này. Nên dùng tài khoản demo hoặc cent.",trial_go:"Nhận key dùng thử",trial_ok:"Đã kích hoạt dùng thử",trial_ok_s:"Key đã được gắn với tài khoản MT5 {acc} và hết hạn sau {n} ngày. Tải bot và xem hướng dẫn cài trong Tài khoản.",open_acct:"Mở Tài khoản",
   e_trial_used:"Bạn đã dùng thử bot này rồi. Hãy chọn gói thuê để tiếp tục.",e_trial_account_used:"Tài khoản MT5 này đã được dùng thử bot này.",e_account_required:"Vui lòng nhập số tài khoản MT5.",e_trial_disabled:"Bot này hiện không mở dùng thử.",
+  z_h:"Chat Zalo với chúng tôi",z_open:"Mở Zalo",z_fab:"Tư vấn Zalo",z_scan:"Quét mã bằng ứng dụng Zalo trên điện thoại để chat trực tiếp.",z_scan_copy:"Tin nhắn xác nhận đã được sao chép — quét mã, rồi dán vào khung chat Zalo.",z_foot:"Quét QR để chat Zalo",z_foot_s:"Hướng dẫn cài đặt & hỗ trợ",
   bots_k:"Danh mục",bots_h:"Các bot đang phát hành",all:"Tất cả",
   from:"Từ",month:"tháng",per_month:"/tháng",view:"Chi tiết",no_bots:"Chưa có bot nào đang mở bán.",
   s_profit:"Lợi nhuận",s_dd:"Max DD",s_pf:"PF",s_wr:"Win rate",s_trades:"Số lệnh",s_period:"Giai đoạn",
@@ -510,6 +530,7 @@ en:{
   p3:"Transparent licensing",p3s:"Each key is bound to your MT5 account. See expiry, download, and renew from your account page.",
   trial_badge:"{n}-day free trial",trial_t:"Free {n}-day trial",trial_s:"Full features · 1 MT5 account · once per customer",trial_btn:"Start trial",trial_h:"Activate free trial",trial_acc:"MT5 account to run the trial on",trial_acc_h:"The key is locked to this account. A demo or cent account is recommended.",trial_go:"Get trial key",trial_ok:"Trial activated",trial_ok_s:"Your key is bound to MT5 account {acc} and expires in {n} days. Download the bot and setup guide from your Account.",open_acct:"Open Account",
   e_trial_used:"You have already trialed this bot. Choose a rental plan to continue.",e_trial_account_used:"This MT5 account has already trialed this bot.",e_account_required:"Please enter your MT5 account number.",e_trial_disabled:"Trials are not available for this bot.",
+  z_h:"Chat with us on Zalo",z_open:"Open Zalo",z_fab:"Zalo support",z_scan:"Scan with the Zalo app on your phone to chat with us.",z_scan_copy:"Your confirmation message is copied — scan, then paste it into the Zalo chat.",z_foot:"Scan to chat on Zalo",z_foot_s:"Setup guidance & support",
   bots_k:"Catalog",bots_h:"Bots currently available",all:"All",
   from:"From",month:"month",per_month:"/mo",view:"Details",no_bots:"No bots are on sale yet.",
   s_profit:"Net profit",s_dd:"Max DD",s_pf:"PF",s_wr:"Win rate",s_trades:"Trades",s_period:"Period",
@@ -571,10 +592,10 @@ const t = k => (T[LANG][k] ?? T.vi[k] ?? k);
 /* ===================== DATA LAYER ===================== */
 const CFG = window.AML_CONFIG || {};
 const DEMO = !CFG.SUPABASE_URL || !window.supabase;
-const sb = DEMO ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+const sb = DEMO ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {db:{schema:CFG.DB_SCHEMA||'amoralic'}});
 
 const DEMO_DATA = {
-  settings:{brand_name:"AMORALIC SMART BOT",zalo_phone:"0900000000",bank_name:"Vietcombank",bank_bin:"970436",bank_account:"0000000000",bank_holder:"NGUYEN VAN A",contact_email:"hello@example.com",telegram:""},
+  settings:{brand_name:"AMORALIC SMART BOT",zalo_phone:"0989792860",zalo_link:"",bank_name:"Vietcombank",bank_bin:"970436",bank_account:"0000000000",bank_holder:"NGUYEN VAN A",contact_email:"hello@example.com",telegram:""},
   bots:[
     {id:"b1",trial_days:7,slug:"queen-hedge",name:"Queen Hedge",strategy:"Hedge",symbols:["XAUUSD"],timeframe:"M30",risk_level:2,min_deposit_usd:1000,version:"2.3",last_optimized:"2026-11-15",report_url:"",file_path:"queen-hedge/2.3/QueenHedge.ex5",sort:1,
      tagline_vi:"Hedge thích ứng theo xu hướng: để lệnh đúng chạy, khóa rủi ro khi đi sai.",tagline_en:"Adaptive trend hedging: let winners run, lock risk on losers.",
@@ -632,17 +653,17 @@ const api = {
   },
   async signUp(email,password,meta){
     if(DEMO){ DEMO_DATA.user={id:'u1',email,user_metadata:meta}; return {session:true}; }
-    const {data,error} = await sb.auth.signUp({email,password,options:{data:meta,emailRedirectTo:location.origin+location.pathname}});
+    const {data,error} = await sb.auth.signUp({email,password,options:{data:{...meta,app:'amoralic'},emailRedirectTo:location.origin+location.pathname}});
     if(error) throw error; return data;
   },
   async signOut(){ if(DEMO){DEMO_DATA.user=null;return;} await sb.auth.signOut(); },
   async resetPw(email){ if(DEMO) return; const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) throw error; },
   async profile(){
     if(DEMO) return {email:DEMO_DATA.user?.email,full_name:'Demo',zalo:'',phone:''};
-    const u=await this.user(); const {data}=await sb.from('profiles').select('*').eq('id',u.id).single(); return data;
+    const u=await this.user(); await sb.rpc('ensure_profile'); const {data}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle(); return data||{email:u.email};
   },
   async saveProfile(p){
-    if(DEMO) return; const u=await this.user();
+    if(DEMO) return; const u=await this.user(); await sb.rpc('ensure_profile');
     const {error}=await sb.from('profiles').update({full_name:p.full_name,zalo:p.zalo,phone:p.phone}).eq('id',u.id); if(error) throw error;
   },
   async placeOrder(planId,account,note,renewId){
@@ -676,7 +697,7 @@ const api = {
   },
   async downloadUrl(path){
     if(DEMO) throw new Error('Demo: chưa có file thật');
-    const {data,error}=await sb.storage.from('bot-files').createSignedUrl(path,120,{download:true}); if(error) throw error; return data.signedUrl;
+    const {data,error}=await sb.storage.from('amoralic-bot-files').createSignedUrl(path,120,{download:true}); if(error) throw error; return data.signedUrl;
   }
 };
 
@@ -850,9 +871,32 @@ function showPay(o,b,p){
     <div class="note-box">${t('pay_note')}</div>
     <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
       <button class="btn btn-line" style="flex:1" data-copy="${esc(msg)}">${t('pay_copy')}</button>
-      <a class="btn btn-gold" style="flex:1" href="${S.zalo_phone?'https://zalo.me/'+encodeURIComponent(S.zalo_phone):'#'}" target="_blank" rel="noopener" data-copyfirst="${esc(msg)}">${t('pay_zalo')}</a>
+      <button class="btn btn-gold" style="flex:1" data-zalo data-zcopy="${esc(msg)}">${t('pay_zalo')}</button>
     </div>`;
   show('mPay');
+}
+
+/* ===================== ZALO (không hiển thị số điện thoại) ===================== */
+function zaloLink(){
+  const l=(SETTINGS.zalo_link||'').trim(); if(l) return l.startsWith('http')?l:'https://'+l;
+  const d=(SETTINGS.zalo_phone||'').replace(/\D/g,''); return d?'https://zalo.me/'+d:'';
+}
+function qrSvg(text){
+  if(!window.qrcode) return '';
+  const q=qrcode(0,'M'); q.addData(text); q.make();
+  return q.createSvgTag({cellSize:4,margin:0,scalable:true});
+}
+const isMobile=()=>matchMedia('(pointer:coarse)').matches;
+function openZalo(copyText){
+  const link=zaloLink(); if(!link) return;
+  if(copyText) copy(copyText);
+  if(isMobile()){ window.open(link,'_blank','noopener'); return; }
+  $('#zQR').innerHTML=qrSvg(link)||'';
+  $('#zQR').style.display=window.qrcode?'':'none';
+  $('#zNote').textContent=copyText?t('z_scan_copy'):t('z_scan');
+  $('#zOpen').href=link;
+  $$('.modal.on').forEach(m=>m.classList.remove('on'));
+  show('mZalo');
 }
 
 /* ===================== TRIAL ===================== */
@@ -919,7 +963,7 @@ async function openAcct(tab=ACCT_TAB){
 
 /* ===================== EVENTS ===================== */
 document.addEventListener('click',async e=>{
-  const el=e.target.closest('[data-close],[data-lang],[data-f],[data-bot],[data-plan],#orderGo,#trialGo,#acctBtn,[data-auth],[data-at],[data-copy],[data-copyfirst],[data-dl],[data-renew],[data-repay],[data-gotoacct],#logout,#ov');
+  const el=e.target.closest('[data-close],[data-lang],[data-f],[data-bot],[data-plan],#orderGo,#trialGo,#acctBtn,[data-auth],[data-at],[data-copy],[data-copyfirst],[data-dl],[data-renew],[data-repay],[data-gotoacct],[data-zalo],#logout,#ov');
   if(!el) return;
   if(el.id==='ov'||el.dataset.close!==undefined){ hideAll(); return; }
   if(el.dataset.lang){ LANG=el.dataset.lang; try{localStorage.setItem('aml_lang',LANG)}catch(_){} applyI18n(); return; }
@@ -936,6 +980,7 @@ document.addEventListener('click',async e=>{
   if(el.dataset.dl){ try{ location.href=await api.downloadUrl(el.dataset.dl); }catch(err){ toast(err.message); } return; }
   if(el.dataset.renew){ const lic=$('#acctBody')._lics.find(l=>l.id===el.dataset.renew); hide('mAcct'); openBot(el.dataset.botid,lic); return; }
   if(el.dataset.repay){ const o=$('#acctBody')._orders.find(x=>x.id===el.dataset.repay); hide('mAcct'); showPay(o,o.bots,o.plans); return; }
+  if(el.dataset.zalo!==undefined){ openZalo(el.dataset.zcopy); return; }
   if(el.dataset.gotoacct!==undefined){ hideAll(); openAcct('lic'); return; }
   if(el.id==='logout'){ await api.signOut(); USER=null; hideAll(); applyI18n(); return; }
 });
@@ -955,10 +1000,10 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') hideAll(); });
   const brand=(SETTINGS.brand_name||'AMORALIC SMART BOT').toUpperCase();
   const [w1,...wr]=brand.split(' '); $('#brand').innerHTML=esc(w1)+(wr.length?' <em>'+esc(wr.join(' '))+'</em>':''); $('#brandF').textContent=brand;
   document.title=brand+' — Forex Trading Bots';
-  const z=SETTINGS.zalo_phone; const zt=$('#zaloTop');
-  if(z){ zt.href='https://zalo.me/'+encodeURIComponent(z); } else zt.style.display='none';
+  const z=zaloLink();
+  if(!z) $('#zaloTop').style.display='none'; else $('#zFab').hidden=false;
   $('#footLinks').innerHTML=[
-    z&&`<a href="https://zalo.me/${encodeURIComponent(z)}" target="_blank" rel="noopener">Zalo ${esc(z)}</a>`,
+    z&&`<button class="fz" data-zalo style="text-align:left"><div class="zqr">${qrSvg(z)}</div><span><b data-i18n="z_foot">${t('z_foot')}</b><span data-i18n="z_foot_s">${t('z_foot_s')}</span></span></button>`,
     SETTINGS.contact_email&&`<a href="mailto:${esc(SETTINGS.contact_email)}">${esc(SETTINGS.contact_email)}</a>`,
     SETTINGS.telegram&&`<a href="${esc(SETTINGS.telegram.startsWith('http')?SETTINGS.telegram:'https://t.me/'+SETTINGS.telegram.replace('@',''))}" target="_blank" rel="noopener">Telegram</a>`
   ].filter(Boolean).join('');

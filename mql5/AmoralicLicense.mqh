@@ -13,10 +13,13 @@
 
 //--- Điền 3 giá trị này (hoặc #define trước khi #include)
 #ifndef AML_API_URL
-#define AML_API_URL     "https://YOUR-PROJECT.supabase.co"
+#define AML_API_URL     "https://okhvwdzhxyskmxckdqam.supabase.co"
 #endif
 #ifndef AML_ANON_KEY
-#define AML_ANON_KEY    "YOUR_SUPABASE_ANON_KEY"
+#define AML_ANON_KEY    "sb_publishable_6iCApdhAtJVnKonvUVJbUA_OpyW5lMB"
+#endif
+#ifndef AML_DB_SCHEMA
+#define AML_DB_SCHEMA   "amoralic"                    // schema riêng trên Supabase
 #endif
 #ifndef AML_SECRET
 #define AML_SECRET      "YOUR_LICENSE_HMAC_SECRET"   // Admin > Cài đặt > License secret
@@ -201,8 +204,8 @@ int CAmoralicLicense::Request(string &reason)
   {
    string nonce = IntegerToString(GetTickCount()) + IntegerToString(MathRand()) + IntegerToString((long)TimeLocal());
    string url   = AML_API_URL + "/rest/v1/rpc/license_check";
-   string hdr   = "Content-Type: application/json\r\napikey: " + AML_ANON_KEY +
-                  "\r\nAuthorization: Bearer " + AML_ANON_KEY + "\r\n";
+   string hdr   = "Content-Type: application/json\r\nContent-Profile: " + AML_DB_SCHEMA +
+                  "\r\napikey: " + AML_ANON_KEY + "\r\n";
    string body  = StringFormat("{\"p_key\":\"%s\",\"p_bot\":\"%s\",\"p_account\":\"%s\",\"p_server\":\"%s\",\"p_nonce\":\"%s\",\"p_version\":\"%s\"}",
                                AmlClean(m_key), AmlClean(m_bot), m_account,
                                AmlClean(AccountInfoString(ACCOUNT_SERVER)), nonce, AmlClean(m_version));

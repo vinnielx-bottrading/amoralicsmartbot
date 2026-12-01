@@ -11,16 +11,21 @@ mql5/AmoralicLicense.mqh Module license gắn vào EA
 mql5/Example_LicensedEA.mq5  Mẫu cách gắn
 ```
 
-## Triển khai
+## Triển khai (dùng chung project Supabase với dự án khác)
 
-1. **Supabase**: tạo project → SQL Editor → chạy toàn bộ `supabase/schema.sql`.
-2. **Auth**: Authentication > URL Configuration → Site URL = domain Vercel của bạn.
-3. **config.js**: điền `SUPABASE_URL` và `SUPABASE_ANON_KEY`.
-4. Đẩy lên GitHub → import vào Vercel (không cần build).
-5. Đăng ký tài khoản trên web, rồi chạy trong SQL Editor:
-   `update public.profiles set role = 'admin' where email = 'email-cua-ban';`
-6. Vào `/admin.html` → **Cài đặt**: điền Zalo, ngân hàng, mã BIN (để hiện VietQR).
-7. **Bot & Gói giá**: thêm bot (slug phải trùng `BOT_SLUG` trong EA), thêm gói, tải file `.ex5`.
+Mọi bảng, hàm nằm trong schema riêng `amoralic`, bucket tên `amoralic-bot-files` / `amoralic-bot-source`
+→ không đụng tới dữ liệu dự án khác. Tài khoản đăng nhập (Auth) là dùng chung.
+
+1. Supabase > SQL Editor → chạy toàn bộ `supabase/schema.sql` (chạy lại nhiều lần vẫn an toàn).
+2. Project Settings > **Data API** > **Exposed schemas** → thêm `amoralic` → Save.
+3. Authentication > URL Configuration > **Redirect URLs** → thêm domain Vercel của web này
+   (giữ nguyên Site URL của dự án cũ).
+4. `config.js` đã điền sẵn URL + publishable key.
+5. Đẩy lên GitHub → import vào Vercel (không cần build).
+6. Đăng ký tài khoản trên web, rồi chạy trong SQL Editor:
+   `update amoralic.profiles set role = 'admin' where email = 'email-cua-ban';`
+7. Admin > Cài đặt: kiểm tra Zalo, điền ngân hàng + mã BIN (VietQR).
+8. Admin > Bot & Gói giá: thêm bot, gói giá, tải `.ex5`. Admin > Kho mã nguồn: lưu `.mq5` theo phiên bản.
 
 ## Gắn license vào EA
 

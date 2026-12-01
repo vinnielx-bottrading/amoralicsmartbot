@@ -90,6 +90,8 @@ tbody tr:hover{background:#fdf9ef}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:9px;font-weight:500;opacity:0;transition:all .2s;z-index:99;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .pre{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all;color:var(--tx)}
+.ln{display:flex;padding:0 12px 0 0}.ln span{flex:none;width:52px;text-align:right;padding-right:12px;margin-right:12px;color:var(--mut2);border-right:1px solid var(--line);user-select:none;background:#faf6ec}
+.ln.hit{background:#fff1c9}
 .plans-mini{display:grid;gap:6px}
 .plans-mini div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;gap:4px;padding:10px}.logo,.me{display:none}.nav{display:flex;gap:4px}.nav button{white-space:nowrap}main{padding:20px 16px}.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
@@ -119,6 +121,7 @@ tbody tr:hover{background:#fdf9ef}
       <button data-v="bots">Bot & Gói giá</button>
       <button data-v="customers">Khách hàng</button>
       <button data-v="checks">Nhật ký kích hoạt</button>
+      <button data-v="sources">Kho mã nguồn</button>
       <button data-v="settings">Cài đặt</button>
     </nav>
     <div class="me"><div id="meEmail"></div><a href="#" id="logout">Đăng xuất</a> · <a href="index.html" target="_blank">Xem web ↗</a></div>
@@ -133,11 +136,11 @@ tbody tr:hover{background:#fdf9ef}
 /* ============ DATA LAYER ============ */
 const CFG=window.AML_CONFIG||{};
 const DEMO=!CFG.SUPABASE_URL||!window.supabase;
-const sb=DEMO?null:window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+const sb=DEMO?null:window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{db:{schema:CFG.DB_SCHEMA||'amoralic'}});
 const uid=()=>Math.random().toString(36).slice(2,10);
 const now=()=>new Date().toISOString();
 const D={ /* demo store */
-  settings:[{key:'brand_name',value:'AMORALIC SMART BOT'},{key:'zalo_phone',value:'0900000000'},{key:'bank_name',value:'Vietcombank'},{key:'bank_bin',value:'970436'},{key:'bank_account',value:'0000000000'},{key:'bank_holder',value:'NGUYEN VAN A'},{key:'contact_email',value:''},{key:'telegram',value:''}],
+  settings:[{key:'brand_name',value:'AMORALIC SMART BOT'},{key:'zalo_phone',value:'0989792860'},{key:'zalo_link',value:''},{key:'bank_name',value:'Vietcombank'},{key:'bank_bin',value:'970436'},{key:'bank_account',value:'0000000000'},{key:'bank_holder',value:'NGUYEN VAN A'},{key:'contact_email',value:''},{key:'telegram',value:''}],
   profiles:[{id:'u0',email:'admin@demo',full_name:'Admin',role:'admin',zalo:'',created_at:now()},{id:'u1',email:'khach1@gmail.com',full_name:'Trần Minh',zalo:'0912345678',role:'customer',created_at:now()},{id:'u2',email:'khach2@gmail.com',full_name:'Lê Hà',zalo:'0987654321',role:'customer',created_at:now()}],
   bots:[{id:'b1',trial_days:7,slug:'queen-hedge',name:'Queen Hedge',strategy:'Hedge',symbols:['XAUUSD'],timeframe:'M30',risk_level:2,min_deposit_usd:1000,version:'2.3',last_optimized:'2026-11-15',tagline_vi:'Hedge thích ứng theo xu hướng.',tagline_en:'Adaptive trend hedging.',description_vi:'',description_en:'',features_vi:['Hedge gap theo ATR'],features_en:['ATR-based hedge gap'],stats:{source:'backtest',period:'01/2023 – 10/2026'},report_url:'',file_path:'queen-hedge/2.3/QueenHedge.ex5',is_active:true,sort:1},
         {id:'b2',trial_days:7,slug:'amoralic-pingpong',name:'Amoralic PingPong',strategy:'Grid',symbols:['XAUUSD'],timeframe:'M5',risk_level:3,min_deposit_usd:500,version:'1.4',last_optimized:'2026-11-20',tagline_vi:'Grid hai chiều phiên Á.',tagline_en:'Two-way Asian session grid.',description_vi:'',description_en:'',features_vi:[],features_en:[],stats:{source:'backtest'},report_url:'',file_path:'',is_active:true,sort:2}],
@@ -146,6 +149,8 @@ const D={ /* demo store */
           {id:'o2',code:'AM261130B2XM',user_id:'u2',plan_id:'p2',bot_id:'b1',license_id:'l1',mt5_account:'71230001',amount_vnd:15000000,status:'paid',created_at:new Date(Date.now()-864e5).toISOString(),approved_at:now()}],
   licenses:[{id:'l1',license_key:'AMRL-7Q3K-M9XP-4HTR',user_id:'u2',bot_id:'b1',order_id:'o2',kind:'buy',max_accounts:2,accounts:['71230001'],expires_at:null,status:'active',note:'',last_check_at:now(),last_check_account:'71230001',created_at:now()},
             {id:'l2',license_key:'AMRL-C8PD-2WVN-6KJA',user_id:'u1',bot_id:'b2',order_id:null,kind:'trial',max_accounts:1,accounts:[],expires_at:new Date(Date.now()+4*864e5).toISOString(),status:'active',note:'Dùng thử',trial_started_at:now(),trial_account:'',last_check_at:null,created_at:now()}],
+  bot_sources:[{id:'s1',bot_id:'b1',title:'Queen Hedge – bản thêm ATR hedge gap',version:'2.3',file_name:'QueenHedge.mq5',file_path:'queen-hedge/2.3/demo_QueenHedge.mq5',size_bytes:118,sha256:'demo',notes:'Hedge gap theo ATR, thêm kill-switch equity',created_at:now()}],
+  _blobs:{'queen-hedge/2.3/demo_QueenHedge.mq5':new Blob(['//+------------------------------------------------------------------+\n//| QueenHedge.mq5 (dữ liệu demo)                                     |\n//+------------------------------------------------------------------+\n#property version "2.3"\n'])},
   license_checks:[{id:1,license_id:'l1',account:'71230001',server:'Exness-MT5Real8',version:'2.3',ok:true,reason:null,created_at:now()},{id:2,license_id:null,account:'5550001',server:'ICMarkets-Demo',version:'1.4',ok:false,reason:'invalid_key',created_at:now()}]
 };
 const genKey=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let k='AMRL';for(let i=0;i<12;i++){if(i%4===0)k+='-';k+=c[crypto.getRandomValues(new Uint8Array(1))[0]%32]}return k};
@@ -154,7 +159,7 @@ const api={
   async user(){ if(DEMO) return D._user||null; const {data}=await sb.auth.getSession(); return data.session?.user||null; },
   async signIn(email,password){ if(DEMO){D._user={id:'u0',email};return;} const {error}=await sb.auth.signInWithPassword({email,password}); if(error) throw error; },
   async signOut(){ if(DEMO){D._user=null;return;} await sb.auth.signOut(); },
-  async isAdmin(u){ if(DEMO) return true; const {data}=await sb.from('profiles').select('role').eq('id',u.id).single(); return data?.role==='admin'; },
+  async isAdmin(u){ if(DEMO) return true; await sb.rpc('ensure_profile'); const {data}=await sb.from('profiles').select('role').eq('id',u.id).maybeSingle(); return data?.role==='admin'; },
   async list(table,{select='*',order='created_at',asc=false,eq=null,limit=500}={}){
     if(DEMO){ let r=[...D[table]]; if(eq) r=r.filter(x=>Object.entries(eq).every(([k,v])=>x[k]===v)); r.sort((a,b)=>(a[order]>b[order]?1:-1)*(asc?1:-1)); return r.slice(0,limit).map(x=>demoJoin(table,x)); }
     let q=sb.from(table).select(select).order(order,{ascending:asc}).limit(limit); if(eq) for(const [k,v] of Object.entries(eq)) q=q.eq(k,v);
@@ -175,13 +180,17 @@ const api={
     const {data,error}=await sb.rpc('approve_order',{p_order:orderId,p_admin_note:note||null}); if(error) throw error; return data;
   },
   async secret(){ if(DEMO) return 'demo-secret-chi-hien-thi-khi-ket-noi-supabase'; const {data,error}=await sb.rpc('admin_get_license_secret'); if(error) throw error; return data; },
-  async upload(path,file){ if(DEMO) return path; const {error}=await sb.storage.from('bot-files').upload(path,file,{upsert:true,contentType:'application/octet-stream'}); if(error) throw error; return path; }
+  async srcUpload(path,file){ if(DEMO){ D._blobs[path]=file; return; } const {error}=await sb.storage.from('amoralic-bot-source').upload(path,file,{upsert:false,contentType:'application/octet-stream'}); if(error) throw error; },
+  async srcBlob(path){ if(DEMO){ const b=D._blobs[path]; if(!b) throw new Error('Không có file (demo)'); return b; } const {data,error}=await sb.storage.from('amoralic-bot-source').download(path); if(error) throw error; return data; },
+  async srcRemove(path){ if(DEMO){ delete D._blobs[path]; return; } const {error}=await sb.storage.from('amoralic-bot-source').remove([path]); if(error) throw error; },
+  async upload(path,file){ if(DEMO) return path; const {error}=await sb.storage.from('amoralic-bot-files').upload(path,file,{upsert:true,contentType:'application/octet-stream'}); if(error) throw error; return path; }
 };
 function demoJoin(table,x){
   const prof=id=>D.profiles.find(p=>p.id===id), bot=id=>D.bots.find(b=>b.id===id), plan=id=>D.plans.find(p=>p.id===id);
   if(table==='orders') return {...x,profiles:prof(x.user_id),bots:bot(x.bot_id),plans:plan(x.plan_id)};
   if(table==='licenses') return {...x,profiles:prof(x.user_id),bots:bot(x.bot_id)};
   if(table==='license_checks'){ const l=D.licenses.find(l=>l.id===x.license_id); return {...x,licenses:l?{license_key:l.license_key,bots:bot(l.bot_id),profiles:prof(l.user_id)}:null}; }
+  if(table==='bot_sources') return {...x,bots:bot(x.bot_id)};
   if(table==='bots') return {...x,plans:D.plans.filter(p=>p.bot_id===x.id)};
   return {...x};
 }
@@ -314,11 +323,84 @@ function checksTable(C){
 V.checks=async()=>{ const C=await api.list('license_checks',{select:'*, licenses(license_key, bots(name))',limit:300});
   return `<div class="top"><h2>Nhật ký kích hoạt</h2><span class="sub">300 lượt gần nhất · mỗi lần EA kiểm tra license</span></div><div class="card"><div class="tw">${checksTable(C)}</div></div>`; };
 
+const TEXT_EXT=/\.(mq5|mqh|mq4|set|txt|md|ini|csv|json|py|log)$/i;
+const fsize=n=>n==null?'—':n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+V.sources=async()=>{
+  const [S,B]=await Promise.all([api.list('bot_sources',{select:'*, bots(name,slug)'}),api.list('bots',{select:'id,name,slug,version',order:'sort',asc:true})]);
+  CACHE.sources=S; CACHE.botsAll=B;
+  const bf=CACHE.srcBot||'all', q=(CACHE.srcQ||'').toLowerCase();
+  const rows=S.filter(x=>bf==='all'||(bf==='none'?!x.bot_id:x.bot_id===bf)).filter(x=>!q||[x.title,x.version,x.file_name,x.notes,x.bots?.name].join(' ').toLowerCase().includes(q));
+  return `<div class="top"><h2>Kho mã nguồn</h2><div class="tools">
+    <select class="inp" id="srcBot"><option value="all">Tất cả bot</option>${B.map(b=>`<option value="${b.id}" ${bf===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}<option value="none" ${bf==='none'?'selected':''}>Không gắn bot</option></select>
+    <input class="inp" id="srcQ" placeholder="Tìm tên, phiên bản, ghi chú…" value="${esc(CACHE.srcQ||'')}" style="width:230px">
+    <button class="btn btn-gold" data-srcup>+ Lưu mã nguồn</button></div></div>
+  <p class="sub" style="margin:-10px 0 16px">Chỉ tài khoản admin xem được. Mỗi lần lưu là một bản riêng, không ghi đè. SHA-256 là dấu vân tay của file — dùng làm bằng chứng bản quyền và kiểm tra file không bị sửa.</p>
+  <div class="card"><div class="tw">${rows.length?`<table><thead><tr><th>Thời gian</th><th>Bot</th><th>Phiên bản</th><th>Tên / ghi chú</th><th>File</th><th>SHA-256</th><th></th></tr></thead><tbody>${rows.map(x=>`
+    <tr><td>${fdt(x.created_at)}</td><td>${esc(x.bots?.name||'—')}</td><td class="mono">${esc(x.version||'—')}</td>
+    <td><b style="font-weight:600">${esc(x.title)}</b>${x.notes?`<div class="sub" style="max-width:320px;white-space:pre-line">${esc(x.notes)}</div>`:''}</td>
+    <td class="mono">${esc(x.file_name)}<div class="sub">${fsize(x.size_bytes)}</div></td>
+    <td>${x.sha256?`<span class="key" style="font-size:12px" data-copy="${esc(x.sha256)}" title="${esc(x.sha256)}">${esc(x.sha256.slice(0,12))}…</span>`:'—'}</td>
+    <td><div class="acts">${TEXT_EXT.test(x.file_name)?`<button class="btn btn-gold btn-sm" data-srcview="${x.id}">Mở</button>`:''}<button class="btn btn-line btn-sm" data-srcdl="${x.id}">Tải về</button><button class="btn btn-line btn-sm" data-srcedit="${x.id}">Sửa</button><button class="btn btn-red btn-sm" data-srcdel="${x.id}">Xóa</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa lưu mã nguồn nào. Bấm “+ Lưu mã nguồn”.</div>'}</div></div>`;
+};
+async function sha256Hex(buf){ try{ const h=await crypto.subtle.digest('SHA-256',buf); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(_){ return null; } }
+function decodeText(buf){
+  const u=new Uint8Array(buf);
+  if(u[0]===0xFF&&u[1]===0xFE) return new TextDecoder('utf-16le').decode(u.subarray(2));   // MetaEditor thường lưu UTF-16
+  if(u[0]===0xFE&&u[1]===0xFF) return new TextDecoder('utf-16be').decode(u.subarray(2));
+  const zeros=u.subarray(0,400).filter((b,i)=>i%2===1&&b===0).length;
+  if(zeros>100) return new TextDecoder('utf-16le').decode(u);
+  return new TextDecoder('utf-8').decode(u);
+}
+function srcUploadForm(){
+  const B=CACHE.botsAll||[]; const pre=CACHE.srcBot&&CACHE.srcBot!=='all'&&CACHE.srcBot!=='none'?CACHE.srcBot:'';
+  const pb=B.find(b=>b.id===pre);
+  openModal('Lưu mã nguồn',`<div class="grid2">
+    ${F('bot_id','Bot',{type:'select',value:pre,opts:[['','— Không gắn bot —'],...B.map(b=>[b.id,b.name])]})}
+    ${F('version','Phiên bản',{value:pb?.version||'',hint:'vd 2.4 hoặc 2.4-test'})}
+    ${F('title','Tên bản lưu',{value:'',full:true,attrs:'placeholder="vd Queen Hedge – thêm bộ lọc ADX"'})}
+    ${F('notes','Thay đổi / ghi chú',{type:'textarea',value:'',full:true})}
+    ${F('files','File (.mq5, .mqh, .set, .zip… — chọn được nhiều file)',{type:'file',full:true,attrs:'multiple required'})}
+  </div>`,{submitText:'Lưu vào kho',submit:async fd_=>{
+    const files=fd_.getAll('files').filter(f=>f&&f.name); if(!files.length) throw new Error('Chọn ít nhất 1 file');
+    const bot=B.find(b=>b.id===fd_.get('bot_id')); const ver=(fd_.get('version')||'').trim();
+    const folder=(bot?.slug||'chung')+'/'+(ver||'khong-phien-ban').replace(/[^\w.\-]/g,'_');
+    const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15);
+    for(const f of files){
+      if(f.size>50*1048576) throw new Error(f.name+' lớn hơn 50MB');
+      const buf=await f.arrayBuffer(); const hash=await sha256Hex(buf);
+      const path=`${folder}/${stamp}_${f.name.replace(/[^\w.\-]/g,'_')}`;
+      $('#mErr').style.color='var(--mut)'; $('#mErr').textContent='Đang tải '+f.name+'…';
+      await api.srcUpload(path,f);
+      await api.insert('bot_sources',{bot_id:bot?.id||null,title:(fd_.get('title')||'').trim()||f.name,version:ver||null,file_name:f.name,file_path:path,size_bytes:f.size,sha256:hash,notes:fd_.get('notes')||null});
+    }
+    toast('Đã lưu '+files.length+' file'); render('sources');
+  }});
+}
+async function srcView(id){
+  const x=CACHE.sources.find(s=>s.id===id);
+  openModal(x.file_name+(x.version?' · v'+x.version:''),'<div class="sub">Đang mở…</div>',{wide:true});
+  try{
+    const blob=await api.srcBlob(x.file_path); const buf=await blob.arrayBuffer(); const text=decodeText(buf);
+    const lines=text.split(/\r?\n/);
+    CACHE.srcText=text;
+    $('#modal .modal-b').innerHTML=`<div class="sub" style="margin-bottom:10px">${esc(x.bots?.name||'')} · ${fdt(x.created_at)} · ${lines.length} dòng · ${fsize(x.size_bytes)}${x.sha256?` · SHA-256 <span class="mono">${esc(x.sha256.slice(0,16))}…</span>`:''}</div>
+      ${x.notes?`<div class="pre" style="margin-bottom:12px;font-family:inherit">${esc(x.notes)}</div>`:''}
+      <div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="btn btn-line btn-sm" data-srccopy>Sao chép toàn bộ</button><button type="button" class="btn btn-line btn-sm" data-srcdl="${x.id}">Tải về</button><input class="inp" id="srcFind" placeholder="Tìm trong file…" style="margin-left:auto;padding:5px 9px;font-size:12px;width:200px"></div>
+      <div class="pre code" id="srcCode" style="max-height:60vh;overflow:auto;white-space:pre;word-break:normal;font-size:12px;line-height:1.55;padding:0">${lines.map((l,i)=>`<div class="ln"><span>${i+1}</span>${esc(l)||' '}</div>`).join('')}</div>`;
+  }catch(err){ $('#modal .modal-b').innerHTML=`<div class="err">${esc(err.message)}</div>`; }
+}
+async function srcDownload(id){
+  const x=CACHE.sources.find(s=>s.id===id);
+  try{ const blob=await api.srcBlob(x.file_path); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=x.file_name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+  catch(err){ toast(err.message); }
+}
+
 V.settings=async()=>{
   const S=Object.fromEntries((await api.list('settings',{order:'key',asc:true})).map(r=>[r.key,r.value]));
   return `<div class="top"><h2>Cài đặt</h2></div>
   <div class="card"><div class="card-h">Thông tin hiển thị trên web</div><form id="setForm" style="padding:18px"><div class="grid2">
-    ${F('brand_name','Tên thương hiệu',{value:S.brand_name})}${F('zalo_phone','Số Zalo nhận xác nhận',{value:S.zalo_phone})}
+    ${F('brand_name','Tên thương hiệu',{value:S.brand_name})}${F('zalo_phone','Số Zalo (không hiển thị trên web)',{value:S.zalo_phone,hint:'Chỉ dùng để tạo nút & mã QR mở Zalo.'})}
+    ${F('zalo_link','Link Zalo riêng (tùy chọn)',{value:S.zalo_link,hint:'Link Zalo OA hoặc link cá nhân. Điền thì web dùng link này thay số điện thoại.'})}
     ${F('bank_name','Ngân hàng',{value:S.bank_name})}${F('bank_bin','Mã BIN (cho VietQR)',{value:S.bank_bin,hint:'VCB 970436 · TCB 970407 · MB 970422 · ACB 970416 · VPB 970432 · TPB 970423'})}
     ${F('bank_account','Số tài khoản',{value:S.bank_account})}${F('bank_holder','Chủ tài khoản (không dấu)',{value:S.bank_holder})}
     ${F('contact_email','Email liên hệ',{value:S.contact_email})}${F('telegram','Telegram',{value:S.telegram})}
@@ -461,7 +543,7 @@ function uploadForm(botId){
 
 /* ============ EVENTS ============ */
 document.addEventListener('click',async e=>{
-  const el=e.target.closest('[data-v],[data-go],[data-mclose],[data-copy],[data-approve],[data-cancel],[data-newlic],[data-extend],[data-editlic],[data-lock],[data-unlock],[data-editbot],[data-editplan],[data-upload],[data-editcus],#logout,#showSecret,#ov');
+  const el=e.target.closest('[data-v],[data-go],[data-mclose],[data-copy],[data-approve],[data-cancel],[data-newlic],[data-extend],[data-editlic],[data-lock],[data-unlock],[data-editbot],[data-editplan],[data-upload],[data-editcus],[data-srcup],[data-srcview],[data-srcdl],[data-srccopy],[data-srcedit],[data-srcdel],#logout,#showSecret,#ov');
   if(!el) return;
   if(el.id==='ov'){ if(e.target.id==='ov') closeModal(); return; }
   if(el.dataset.v){ render(el.dataset.v); return; }
@@ -485,12 +567,21 @@ document.addEventListener('click',async e=>{
   if(el.dataset.upload){ uploadForm(el.dataset.upload); return; }
   if(el.dataset.editcus){ const p=CACHE.profiles.find(x=>x.id===el.dataset.editcus);
     openModal('Khách hàng — '+p.email,`<div class="grid2">${F('full_name','Họ tên',{value:p.full_name||''})}${F('zalo','Zalo',{value:p.zalo||''})}${F('phone','Điện thoại',{value:p.phone||''})}${F('role','Quyền',{type:'select',value:p.role,opts:[['customer','Khách hàng'],['admin','Admin']]})}${F('note','Ghi chú nội bộ',{type:'textarea',value:p.note||'',full:true})}</div>`,{submit:async fd_=>{await api.update('profiles',p.id,Object.fromEntries(fd_));toast('Đã lưu');render();}}); return; }
+  if(el.dataset.srcup!==undefined){ srcUploadForm(); return; }
+  if(el.dataset.srcview){ srcView(el.dataset.srcview); return; }
+  if(el.dataset.srcdl){ srcDownload(el.dataset.srcdl); return; }
+  if(el.dataset.srccopy!==undefined){ copy(CACHE.srcText||''); return; }
+  if(el.dataset.srcedit){ const x=CACHE.sources.find(s=>s.id===el.dataset.srcedit);
+    openModal('Sửa thông tin bản lưu',`${F('title','Tên bản lưu',{value:x.title})}${F('version','Phiên bản',{value:x.version||''})}${F('notes','Thay đổi / ghi chú',{type:'textarea',value:x.notes||''})}<p class="sub">File gốc và SHA-256 không thay đổi.</p>`,{submit:async fd_=>{await api.update('bot_sources',x.id,{title:fd_.get('title'),version:fd_.get('version')||null,notes:fd_.get('notes')||null});toast('Đã lưu');render('sources');}}); return; }
+  if(el.dataset.srcdel){ const x=CACHE.sources.find(s=>s.id===el.dataset.srcdel);
+    openModal('Xóa bản lưu?',`<p>Xóa vĩnh viễn <b class="mono">${esc(x.file_name)}</b>${x.version?' (v'+esc(x.version)+')':''} khỏi kho. Không khôi phục được.</p>`,{danger:true,submitText:'Xóa vĩnh viễn',submit:async()=>{await api.srcRemove(x.file_path);await api.remove('bot_sources',x.id);toast('Đã xóa');render('sources');}}); return; }
   if(el.id==='showSecret'){ try{ const s=await api.secret(); $('#eaCfg').textContent=$('#eaCfg').textContent.replace(/"•+"/,`"${s}"`); el.textContent='Sao chép'; el.id=''; el.dataset.copy=$('#eaCfg').textContent; }catch(err){toast(err.message);} return; }
   if(el.id==='logout'){ e.preventDefault(); await api.signOut(); boot(); return; }
 });
-document.addEventListener('change',e=>{ if(e.target.id==='ordFilter'){ CACHE.ordFilter=e.target.value; render('orders'); } if(e.target.id==='licKind'){ CACHE.licKind=e.target.value; render('licenses'); } });
+document.addEventListener('change',e=>{ if(e.target.id==='ordFilter'){ CACHE.ordFilter=e.target.value; render('orders'); } if(e.target.id==='licKind'){ CACHE.licKind=e.target.value; render('licenses'); } if(e.target.id==='srcBot'){ CACHE.srcBot=e.target.value; render('sources'); } });
 let qT; document.addEventListener('input',e=>{
-  if(e.target.id==='licQ'||e.target.id==='cusQ'){ clearTimeout(qT); const id=e.target.id, v=e.target.value; qT=setTimeout(async()=>{ CACHE[id]=v; await render(); const i=$('#'+id); i.focus(); i.setSelectionRange(v.length,v.length); },250); }
+  if(e.target.id==='srcFind'){ const q=e.target.value.toLowerCase(); let first=null; $$('#srcCode .ln').forEach(l=>{const h=q&&l.textContent.toLowerCase().includes(q); l.classList.toggle('hit',h); if(h&&!first) first=l;}); if(first) first.scrollIntoView({block:'center'}); return; }
+  if(e.target.id==='licQ'||e.target.id==='cusQ'||e.target.id==='srcQ'){ clearTimeout(qT); const id=e.target.id, v=e.target.value; qT=setTimeout(async()=>{ CACHE[id]=v; await render(); const i=$('#'+id); i.focus(); i.setSelectionRange(v.length,v.length); },250); }
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='setForm') return; e.preventDefault();
